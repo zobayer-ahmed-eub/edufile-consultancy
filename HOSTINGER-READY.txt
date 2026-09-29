@@ -1,0 +1,3 @@
+EDUFILE CONSULTANCY HOSTINGER EDITION
+Deployment: ZIP -> GitHub -> Hostinger
+Frontend + backend + Hostinger MySQL in one deployment.

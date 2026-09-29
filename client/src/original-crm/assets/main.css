@@ -1,0 +1,278 @@
+/* =========================================================
+   GLOBAL VARIABLES & RESET
+========================================================= */
+:root {
+  --bg-deep: #060e17; --bg-panel: #0d1b2a; --bg-card: #142840; 
+  --brand-teal: #14b8a6; --brand-teal-hover: #0d9488;
+  --text-main: #f8fafc; --text-muted: #94a3b8; --border-color: #1e3a5f;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; font-family: 'Segoe UI', system-ui, sans-serif; background-color: var(--bg-deep); color: var(--text-main); color-scheme: dark; overflow: hidden; }
+
+/* =========================================================
+   CORE LAYOUT
+========================================================= */
+.app-container { display: flex; height: 100vh; width: 100vw; overflow: hidden; }
+.sidebar { width: 260px; background-color: var(--bg-panel); display: flex; flex-direction: column; border-right: 1px solid var(--border-color); padding-top: 20px; transition: width 0.3s ease; z-index: 50; }
+.sidebar.collapsed { width: 76px; }
+.sidebar.collapsed .brand-area h2 { display: none; }
+.sidebar.collapsed .menu-text { display: none; opacity: 0; }
+.sidebar.collapsed .menu-item { padding: 14px; justify-content: center; margin: 0 10px; border-radius: 8px;}
+.sidebar.collapsed .menu-item span:first-child { font-size: 1.3rem; margin: 0; }
+
+.main-layout { flex: 1; display: flex; flex-direction: column; overflow: hidden; background-color: var(--bg-deep); }
+.top-header { height: 70px; background-color: var(--bg-panel); border-bottom: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; padding: 0 20px; }
+.main-content { flex: 1; padding: 40px; overflow-y: auto; position: relative; }
+
+/* =========================================================
+   HEADER CONTROLS & SEARCH
+========================================================= */
+.search-bar { position: relative; width: 400px; }
+.search-bar input { width: 100%; padding: 12px 20px 12px 40px; border-radius: 20px; border: 1px solid var(--border-color); background-color: var(--bg-card); color: var(--text-main); outline: none; transition: 0.3s; }
+.search-bar input:focus { border-color: var(--brand-teal); }
+.search-icon { position: absolute; left: 14px; top: 12px; color: var(--text-muted); }
+#searchResultsDropdown { position: absolute; top: 50px; left: 0; width: 100%; background: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 12px; max-height: 300px; overflow-y: auto; z-index: 1000; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+.search-result-item { padding: 12px 16px; border-bottom: 1px solid var(--border-color); cursor: pointer; transition: 0.2s; }
+.search-result-item:hover { background-color: var(--bg-card); }
+
+.header-controls { display: flex; align-items: center; gap: 20px; }
+.status-badge { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--brand-teal); background: rgba(20, 184, 166, 0.1); padding: 6px 12px; border-radius: 20px; font-weight: bold; }
+.status-dot { width: 8px; height: 8px; background-color: var(--brand-teal); border-radius: 50%; box-shadow: 0 0 8px var(--brand-teal); }
+.user-profile { display: flex; align-items: center; gap: 12px; font-weight: bold; }
+.avatar { width: 36px; height: 36px; background-color: var(--brand-teal); color: var(--bg-deep); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; }
+
+/* =========================================================
+   SIDEBAR MENU
+========================================================= */
+.brand-area { text-align: center; padding: 0 20px 20px 20px; border-bottom: 1px solid var(--border-color); margin-bottom: 20px; }
+.menu-container { padding: 0 15px; flex-grow: 1; display: flex; flex-direction: column; gap: 5px; overflow-y: auto; overflow-x: hidden; }
+.menu-item { padding: 14px 18px; border-radius: 8px; cursor: pointer; font-weight: 600; color: var(--text-muted); transition: all 0.2s ease; display: flex; align-items: center; gap: 12px; }
+.menu-item:hover { background-color: var(--bg-card); color: var(--text-main); }
+.menu-item.active { background-color: rgba(20, 184, 166, 0.15); color: var(--brand-teal); border-left: 4px solid var(--brand-teal); }
+.logout-btn { margin-top: auto; margin-bottom: 20px; color: #ef4444; }
+.logout-btn:hover { background-color: rgba(239, 68, 68, 0.1); }
+
+/* =========================================================
+   CARDS & INPUTS 
+========================================================= */
+.crm-card { background: var(--bg-panel); border-radius: 12px; padding: 25px; margin-bottom: 20px; border: 1px solid var(--border-color); }
+.crm-title { color: var(--text-main); font-size: 1.25rem; font-weight: bold; margin-bottom: 20px; border-bottom: 1px solid var(--border-color); padding-bottom: 12px; display: flex; align-items: center; justify-content: space-between; }
+.crm-group { margin-bottom: 16px; }
+.crm-group label { display: block; font-weight: 600; margin-bottom: 8px; color: var(--text-muted); font-size: 0.9rem; }
+
+.crm-input { width: 100%; padding: 12px 16px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-deep); color: var(--text-main); outline: none; font-size: 0.95rem; color-scheme: dark; }
+.crm-input:focus { border-color: var(--brand-teal); }
+
+/* =========================================================
+   BUTTONS
+========================================================= */
+.btn { background-color: var(--brand-teal); color: var(--bg-deep); border: none; padding: 12px 24px; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.2s; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.btn:hover { background-color: var(--brand-teal-hover); transform: translateY(-2px); }
+.btn-secondary { background-color: var(--bg-card); color: var(--text-main); border: 1px solid var(--border-color); }
+.btn-secondary:hover { background-color: var(--border-color); }
+.btn-danger { background-color: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid #ef4444; }
+.btn-danger:hover { background-color: #ef4444; color: white; }
+
+/* =========================================================
+   GRIDS & TABLES (RESTORED FIX)
+========================================================= */
+.crm-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.crm-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.finance-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; }
+
+.table-wrapper { overflow-x: auto; width: 100%; border-radius: 8px; border: 1px solid var(--border-color); }
+.checklist-table { width: 100%; border-collapse: collapse; min-width: 900px; }
+.checklist-table th { background-color: var(--bg-card); color: var(--text-muted); padding: 12px; text-align: left; border-bottom: 2px solid var(--border-color); font-weight: 600; white-space: nowrap; }
+.checklist-table td { padding: 10px 12px; border-bottom: 1px solid var(--border-color); vertical-align: top; }
+
+/* =========================================================
+   SERVICES ROW (RESTORED FIX - Solves the broken CRM image)
+========================================================= */
+.srv-row-header { display: grid; grid-template-columns: 2.2fr 0.6fr 1fr 1fr 2fr; gap: 15px; font-weight: bold; color: var(--text-muted); border-bottom: 1px solid var(--border-color); padding-bottom: 10px; margin-bottom: 10px; font-size: 0.85rem; text-transform: uppercase; }
+.srv-row { display: grid; grid-template-columns: 2.2fr 0.6fr 1fr 1fr 2fr; gap: 15px; align-items: center; padding: 12px 14px; border-radius: 8px; border-bottom: 1px dashed var(--border-color); transition: all 0.3s ease; }
+.srv-item { display: flex; align-items: center; font-weight: 600; cursor: pointer; color: var(--text-main); }
+.srv-item input[type="checkbox"] { margin-right: 14px; width: 20px; height: 20px; accent-color: var(--brand-teal); }
+.srv-input { text-align: right; } 
+.srv-qty { text-align: center; } 
+.srv-remarks { text-align: left; }
+
+/* =========================================================
+   FINANCIAL DASHBOARD (RESTORED FIX)
+========================================================= */
+.profit-display { text-align: center; background: var(--bg-deep); padding: 20px 10px; border-radius: 12px; border: 1px solid var(--border-color); }
+.profit-display span { display: block; font-size: 0.8rem; color: var(--text-muted); font-weight: 700; margin-bottom: 8px; text-transform: uppercase; }
+.profit-amount { font-size: 1.8rem; font-weight: 800; color: var(--text-main); }
+.finance-input { width: 100%; background: rgba(20, 184, 166, 0.1); border: 1px dashed var(--brand-teal); color: var(--brand-teal); font-size: 1.4rem; font-weight: 800; text-align: center; border-radius: 8px; padding: 5px; outline: none; }
+
+/* =========================================================
+   NOTIFICATIONS & ANIMATIONS (RESTORED FIX)
+========================================================= */
+.app-notify { padding: 12px; border-radius: 8px; margin-bottom: 20px; font-weight: bold; text-align: center; }
+.notify-loading { background: rgba(234, 179, 8, 0.1); color: #eab308; border: 1px solid #eab308; }
+.notify-success { background: rgba(20, 184, 166, 0.1); color: var(--brand-teal); border: 1px solid var(--brand-teal); }
+.notify-error { background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid #ef4444; }
+
+.animation-fade-in { animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+/* =========================================================
+   FLATPICKR CALENDAR SMART COLORS (RESTORED FIX)
+========================================================= */
+.flatpickr-day.slot-green { background: #10b981 !important; color: white !important; border-color: #10b981 !important; font-weight: bold; }
+.flatpickr-day.slot-yellow { background: #f59e0b !important; color: white !important; border-color: #f59e0b !important; font-weight: bold; }
+.flatpickr-day.slot-red { background: #ef4444 !important; color: white !important; border-color: #ef4444 !important; font-weight: bold; }
+
+/* =========================================================
+   SCREEN OVERRIDES (Ensures dark UI works perfectly)
+========================================================= */
+@media screen {
+  .search-bar input, .crm-input, input, textarea, select {
+    color: var(--text-main) !important;
+  }
+}
+
+/* =========================================================
+   PROFESSIONAL A4 PRINT STYLES (PDF Engine Rules)
+========================================================= */
+@page { 
+  size: A4; 
+  margin: 15mm; 
+}
+
+@media print {
+  /* Hide UI elements that shouldn't be printed */
+  .sidebar, .top-header, .app-notify, button, input[type="file"], .btn { 
+    display: none !important; 
+  }
+
+  /* Core layout reset for paper */
+  html, body, .app-container, .main-layout, .main-content, .app-view { 
+    background: #ffffff !important; 
+    color: #000000 !important;
+    margin: 0 !important; 
+    padding: 0 !important; 
+    overflow: visible !important; 
+    display: block !important; 
+    height: auto !important; 
+    -webkit-print-color-adjust: exact; 
+    print-color-adjust: exact; 
+  }
+
+  .app-view { display: none !important; }
+  .app-view.active-view { display: block !important; }
+
+  /* FORCE WHITE TEXT IN THE COLORED SEARCH BOX ON PDF */
+  .load-client-bar {
+    background-color: #0d1b2a !important; 
+    border: 1px solid #1e3a5f !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  
+  .load-client-bar .search-client-input {
+    color: #ffffff !important; 
+    -webkit-text-fill-color: #ffffff !important; 
+    background: transparent !important;
+    border-bottom: 1px solid #ffffff !important;
+    border-radius: 0 !important;
+  }
+
+  /* Reset standard CRM cards to plain white backgrounds */
+  .crm-card { 
+    background: #ffffff !important; 
+    border: 1px solid #cbd5e1 !important; 
+    color: #000000 !important; 
+    box-shadow: none !important; 
+    padding: 15px !important;
+    margin-bottom: 20px !important; 
+  }
+
+  .crm-title { 
+    color: #0f172a !important; 
+    border-bottom: 2px solid #14b8a6 !important; 
+    font-size: 1.1rem !important;
+  }
+
+  /* Standard form fields turn into clean text lines */
+  .crm-input:not(.search-client-input), input:not(.search-client-input), select { 
+    border: none !important; 
+    border-bottom: 1px solid #cbd5e1 !important;
+    background: transparent !important; 
+    color: #000000 !important; 
+    padding: 4px 0 !important;
+    font-size: 0.95rem !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+  }
+
+  select {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+  }
+
+  /* FORCE TEXTAREA TO WRAP AND SHOW FULL TEXT */
+  .remarks-textarea {
+    border: none !important;
+    border-bottom: 1px solid #cbd5e1 !important;
+    background: transparent !important;
+    color: #000000 !important;
+    padding: 4px 0 !important;
+    font-size: 0.95rem !important;
+    height: auto !important; 
+    overflow: visible !important; 
+    white-space: pre-wrap !important; 
+    word-wrap: break-word !important;
+  }
+
+  /* Tables formatting for print */
+  .table-wrapper { overflow: visible !important; border: none !important; }
+  .checklist-table { width: 100% !important; border-collapse: collapse !important; min-width: auto !important; }
+  .checklist-table th { background-color: #f1f5f9 !important; color: #0f172a !important; border: 1px solid #cbd5e1 !important; padding: 8px !important; font-size: 0.85rem !important; }
+  .checklist-table td { border: 1px solid #cbd5e1 !important; padding: 8px !important; color: #000000 !important; background: transparent !important; }
+}
+/* =========================================================
+   WEB / RESPONSIVE POLISH FOR HOSTINGER INTEGRATION
+========================================================= */
+html, body, #root { width: 100%; min-height: 100%; }
+body { min-width: 0; }
+
+@media (max-width: 1180px) {
+  .main-content { padding: 24px; }
+  .search-bar { width: min(360px, 38vw); }
+  .finance-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .crm-grid-3 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
+
+@media (max-width: 900px) {
+  body { overflow: auto; }
+  .app-container { min-height: 100vh; height: auto; overflow: visible; }
+  .sidebar { position: sticky !important; top: 0; height: 100vh; flex: 0 0 auto; }
+  .main-layout { min-width: 0; overflow: visible; }
+  .top-header { height: auto; min-height: 70px; padding: 12px 16px; gap: 12px; flex-wrap: wrap; position: sticky; top: 0; z-index: 40; }
+  .top-header > div:first-child { min-width: 0; flex: 1 1 380px; }
+  .search-bar { width: min(100%, 520px); }
+  .header-controls { margin-left: auto; gap: 10px; }
+  .main-content { overflow: visible; padding: 18px; }
+  .crm-grid-2, .crm-grid-3 { grid-template-columns: 1fr; }
+  .srv-row-header, .srv-row { min-width: 820px; }
+}
+
+@media (max-width: 680px) {
+  .sidebar { width: 72px !important; }
+  .sidebar .brand-area, .sidebar .menu-text { display: none !important; }
+  .sidebar .menu-container { padding: 0 8px !important; }
+  .sidebar .menu-item { justify-content: center; padding: 13px 8px; margin: 0; }
+  .sidebar .menu-item svg { margin: 0 auto !important; }
+  .top-header { align-items: stretch; }
+  .top-header > div:first-child { flex-basis: 100%; }
+  .top-header > div:first-child > button { display: none !important; }
+  .search-bar { width: 100%; }
+  .header-controls { width: 100%; justify-content: space-between; margin: 0; }
+  .header-controls > div:first-child { font-size: 10px !important; padding: 5px 9px !important; }
+  .user-profile span { display: none; }
+  .main-content { padding: 12px; }
+  .crm-card { padding: 16px; }
+  .finance-grid { grid-template-columns: 1fr; }
+  .table-wrapper { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}

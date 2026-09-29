@@ -1,65 +1,44 @@
-# Edufile Consultancy — Hostinger Edition
+# Edufile Consultancy — Final Hostinger Build
 
-A React + Vite + Node.js rebuild of `edufileconsultancy.online`, based on the supplied legacy HTML website and EduFile CRM V3 source.
+Production domain: **https://edufileconsultancy.online**
 
-## Deployment model
+This package combines:
 
-**ZIP -> GitHub -> Hostinger only**
+- React/Vite public Edufile website
+- fully dynamic Hostinger website CMS/admin
+- Node/Express API
+- Hostinger MySQL for website content, website admin users and enquiries
+- original EduFile CRM V3.0 at `/crm/`
+- existing Firebase/Firestore CRM data shared with the desktop CRM
 
-- React/Vite frontend
-- Node/Express backend
-- Hostinger MySQL database
-- One Hostinger Node.js application serves both the website and API
-- Secure CRM at `/crm`
-- No Netlify required
-- No Render required
-- No Azure required
+## Production URLs
 
-## Included
+- Website: `/`
+- Website Admin: `/admin/login`
+- Original CRM V3.0: `/crm/`
+- Health: `/health`
+- Sitemap: `/sitemap.xml`
 
-- Responsive public website using Edufile's existing navy/coral identity
-- Home, Services, Destinations, Australia/New Zealand, Packages, Resources, About and Contact
-- Public enquiry forms
-- Dynamic CMS
-- Secure web CRM
-- Clients, stages, documents, invoices and website leads
-- Staff accounts and role management
-- Site settings and audit log
+## Dynamic website controls
 
-## Hostinger deployment
+Website admin supports Add/Edit/Delete/Publish controls for:
 
-Read:
+- Services
+- Destinations
+- CA Packages
+- Resources
+- Team
+- Testimonials
+- FAQs
+- Gallery
+- Universities / Institutions
 
-`docs/HOSTINGER-DEPLOYMENT.md`
+Settings control branding/logo, favicon, hero image, social image, trade licence image, hero/about/footer text, contact details, social links and SEO defaults.
 
-Hostinger settings use:
+Website enquiries can be status-managed or deleted. Website admin users can be added, edited, disabled or safely deleted. Audit history is read-only.
 
-- Build: `npm run build`
-- Entry: `server/server.js`
-- Start: `npm start`
-- Node: 22.x
-- Database: Hostinger MySQL
+## Original CRM
 
-## Local development
+The `/crm/` application is based on the uploaded EduFile CRM V3.0 source, adapted for browser use. It intentionally uses the same Firebase project as the desktop application.
 
-Server:
-
-```bash
-cd server
-cp .env.example .env
-npm install
-npm run dev
-```
-
-Frontend:
-
-```bash
-cd client
-cp .env.example .env
-npm install
-npm run dev
-```
-
-For local frontend development set `VITE_API_URL=http://localhost:5000`.
-
-In production no `VITE_API_URL` is required because frontend and API share the same Hostinger domain.
+See `FINAL-HOSTINGER-DOMAIN-GUIDE.md` for the production deployment and domain cutover checklist.

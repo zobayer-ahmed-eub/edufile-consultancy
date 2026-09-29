@@ -112,3 +112,27 @@ git push
 ```
 
 Hostinger can then redeploy the GitHub version.
+
+## Original desktop CRM now available on the website
+
+The actual EduFile CRM V3.0 renderer is integrated as a second Vite entry point and is served at:
+
+`https://YOUR-DOMAIN/crm/`
+
+It intentionally connects to the same Firebase project as the desktop CRM, so the existing Firebase users and Firestore CRM data remain shared between PC and web.
+
+After the Hostinger preview deployment, add the temporary Hostinger domain to **Firebase Console -> Authentication -> Settings -> Authorized domains**. Add the final `edufileconsultancy.online` domain there again when you switch production.
+
+The Hostinger MySQL database continues to power the public website CMS and `/admin` portal. The original CRM data remains in its existing Firebase/Firestore project so the desktop and website editions stay synchronized.
+
+Optional build environment variable for the CRM's AI extraction tool:
+
+`VITE_GEMINI_API_KEY=YOUR_RESTRICTED_GEMINI_KEY`
+
+The browser edition converts Electron-only actions as follows: PDF export opens the browser Print/Save-as-PDF flow, the Google Sheet uses an iframe, and WhatsApp opens through a browser-compatible WhatsApp link.
+
+---
+
+## Final production note
+
+For the current production-domain deployment and the integrated original CRM, follow `FINAL-HOSTINGER-DOMAIN-GUIDE.md` at the project root. It supersedes preview-domain instructions in this older deployment note.

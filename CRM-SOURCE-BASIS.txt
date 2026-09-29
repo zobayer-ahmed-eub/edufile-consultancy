@@ -1,0 +1,4 @@
+Original CRM basis: EduFile CRM V3.0(1).zip
+Integration target: /crm/
+Data/auth: existing Firebase project shared with desktop CRM
+Electron-only functions adapted for browser use.

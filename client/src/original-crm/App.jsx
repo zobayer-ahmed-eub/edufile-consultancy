@@ -20,7 +20,7 @@ export default function App() {
   const [user, setUser] = useState(null)
   const [isCheckingAuth, setIsCheckingAuth] = useState(true)
   
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false)
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => window.innerWidth <= 900)
   const [searchQuery, setSearchQuery] = useState('')
   const [searchResults, setSearchResults] = useState([])
   const [isSearching, setIsSearching] = useState(false)
@@ -36,6 +36,22 @@ export default function App() {
   });
   
   const fileInputRef = useRef(null);
+
+  // Responsive CRM shell: on phone/tablet the sidebar becomes an off-canvas drawer.
+  // Only react when crossing the desktop/mobile breakpoint, so mobile browser UI
+  // resizing does not unexpectedly close a menu the user just opened.
+  const sidebarMobileRef = useRef(window.innerWidth <= 900);
+  useEffect(() => {
+    const handleResponsiveSidebar = () => {
+      const isMobileNow = window.innerWidth <= 900;
+      if (isMobileNow !== sidebarMobileRef.current) {
+        sidebarMobileRef.current = isMobileNow;
+        setIsSidebarCollapsed(isMobileNow);
+      }
+    };
+    window.addEventListener('resize', handleResponsiveSidebar);
+    return () => window.removeEventListener('resize', handleResponsiveSidebar);
+  }, []);
 
   useEffect(() => {
     const handleOnline = () => {
@@ -245,16 +261,28 @@ export default function App() {
       <Sidebar 
         activeTab={activeTab} 
         setActiveTab={setActiveTab} 
-        isCollapsed={isSidebarCollapsed} 
+        isCollapsed={isSidebarCollapsed}
+        onToggle={() => setIsSidebarCollapsed(prev => !prev)}
+        onNavigate={() => { if (window.innerWidth <= 900) setIsSidebarCollapsed(true); }}
         onLogout={handleLogout} 
         isAdmin={isAdmin} 
+      />
+
+      <button
+        type="button"
+        aria-label="Close navigation"
+        className={`sidebar-backdrop ${!isSidebarCollapsed ? 'show' : ''}`}
+        onClick={() => setIsSidebarCollapsed(true)}
       />
       
       <div className="main-layout">
         <div className="top-header">
           <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
-            <button 
-              onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)} 
+            <button
+              type="button"
+              className="sidebar-menu-toggle"
+              aria-label={isSidebarCollapsed ? 'Open navigation' : 'Close navigation'}
+              onClick={() => setIsSidebarCollapsed(prev => !prev)}
               style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: '5px', borderRadius: '4px', transition: '0.2s', display: 'flex', alignItems: 'center' }}
             >
               <Menu size={24} />

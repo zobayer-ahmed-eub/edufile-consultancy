@@ -1,21 +1,21 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect } from 'react';
 import logo from '../assets/logo.jpg';
 
 // 💡 IMPORTING LUCIDE ICONS FOR SIDEBAR
 import { LayoutDashboard, Users, FileText, CheckSquare, FolderOpen, Settings, LogOut, ChevronLeft, Menu, Globe2 } from 'lucide-react';
 
-export default function Sidebar({ activeTab, setActiveTab, onLogout, isAdmin }) {
-  const [isCollapsed, setIsCollapsed] = useState(false);
+export default function Sidebar({ activeTab, setActiveTab, onLogout, isAdmin, isCollapsed = false, onToggle, onNavigate }) {
 
   useEffect(() => {
     const handleTabSwitch = (e) => {
       if (e.detail) {
         setActiveTab(e.detail);
+        if (window.innerWidth <= 900) onNavigate?.();
       }
     };
     window.addEventListener('switch-tab', handleTabSwitch);
     return () => window.removeEventListener('switch-tab', handleTabSwitch);
-  }, [setActiveTab]);
+  }, [setActiveTab, onNavigate]);
 
   const handleSecureLogout = () => {
     localStorage.clear();
@@ -40,7 +40,7 @@ export default function Sidebar({ activeTab, setActiveTab, onLogout, isAdmin }) 
       
       {/* Toggle Button */}
       <button 
-        onClick={() => setIsCollapsed(!isCollapsed)} 
+        onClick={() => onToggle?.()}
         style={{ 
           position: 'absolute', top: '25px', right: '-15px', zIndex: 100, 
           background: 'var(--brand-teal)', color: '#fff', border: 'none', 
@@ -69,27 +69,27 @@ export default function Sidebar({ activeTab, setActiveTab, onLogout, isAdmin }) 
       
       <div className="menu-container" style={{ padding: isCollapsed ? '0 10px' : '0 15px', flexGrow: 1, display: 'flex', flexDirection: 'column', gap: '5px' }}>
         
-        <div className={`menu-item ${activeTab === 'dashboard' ? 'active' : ''}`} onClick={() => setActiveTab('dashboard')} title="Dashboard">
+        <div className={`menu-item ${activeTab === 'dashboard' ? 'active' : ''}`} onClick={() => { setActiveTab('dashboard'); onNavigate?.(); }} title="Dashboard">
           <LayoutDashboard size={20} style={{ margin: isCollapsed ? '0 auto' : '0' }} />
           {!isCollapsed && <span className="menu-text">Dashboard</span>}
         </div>
         
-        <div className={`menu-item ${activeTab === 'crm' ? 'active' : ''}`} onClick={() => setActiveTab('crm')} title="Smart CRM">
+        <div className={`menu-item ${activeTab === 'crm' ? 'active' : ''}`} onClick={() => { setActiveTab('crm'); onNavigate?.(); }} title="Smart CRM">
           <Users size={20} style={{ margin: isCollapsed ? '0 auto' : '0' }} />
           {!isCollapsed && <span className="menu-text">Smart CRM</span>}
         </div>
         
-        <div id="nav-invoice" className={`menu-item ${activeTab === 'invoice' ? 'active' : ''}`} onClick={() => setActiveTab('invoice')} title="Invoice Gen">
+        <div id="nav-invoice" className={`menu-item ${activeTab === 'invoice' ? 'active' : ''}`} onClick={() => { setActiveTab('invoice'); onNavigate?.(); }} title="Invoice Gen">
           <FileText size={20} style={{ margin: isCollapsed ? '0 auto' : '0' }} />
           {!isCollapsed && <span className="menu-text">Invoice Gen</span>}
         </div>
         
-        <div className={`menu-item ${activeTab === 'checklist' ? 'active' : ''}`} onClick={() => setActiveTab('checklist')} title="Doc Checklist">
+        <div className={`menu-item ${activeTab === 'checklist' ? 'active' : ''}`} onClick={() => { setActiveTab('checklist'); onNavigate?.(); }} title="Doc Checklist">
           <CheckSquare size={20} style={{ margin: isCollapsed ? '0 auto' : '0' }} />
           {!isCollapsed && <span className="menu-text">Doc Checklist</span>}
         </div>
 
-        <div className={`menu-item ${activeTab === 'docs' ? 'active' : ''}`} onClick={() => setActiveTab('docs')} title="Docs Tracker">
+        <div className={`menu-item ${activeTab === 'docs' ? 'active' : ''}`} onClick={() => { setActiveTab('docs'); onNavigate?.(); }} title="Docs Tracker">
           <FolderOpen size={20} style={{ margin: isCollapsed ? '0 auto' : '0' }} />
           {!isCollapsed && <span className="menu-text">Docs Tracker</span>}
         </div>
@@ -101,7 +101,7 @@ export default function Sidebar({ activeTab, setActiveTab, onLogout, isAdmin }) 
 
         {/* 💡 NEW: Admin Settings Tab (Only visible to Admins) */}
         {isAdmin && (
-          <div className={`menu-item ${activeTab === 'settings' ? 'active' : ''}`} onClick={() => setActiveTab('settings')} title="Admin Settings">
+          <div className={`menu-item ${activeTab === 'settings' ? 'active' : ''}`} onClick={() => { setActiveTab('settings'); onNavigate?.(); }} title="Admin Settings">
             <Settings size={20} style={{ margin: isCollapsed ? '0 auto' : '0' }} />
             {!isCollapsed && <span className="menu-text">Admin Settings</span>}
           </div>

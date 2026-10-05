@@ -9,8 +9,6 @@ import {
   FolderOpen,
   Settings,
   LogOut,
-  ChevronLeft,
-  Menu,
   Globe2,
   X
 } from 'lucide-react';
@@ -21,7 +19,6 @@ export default function Sidebar({
   onLogout,
   isAdmin,
   isCollapsed = false,
-  onCollapsedChange,
   isMobileOpen = false,
   onMobileClose
 }) {
@@ -50,10 +47,6 @@ export default function Sidebar({
     else console.warn('onLogout prop is missing in Sidebar!');
   };
 
-  const toggleDesktopCollapse = () => {
-    if (onCollapsedChange) onCollapsedChange(!isCollapsed);
-  };
-
   const showLabels = !isCollapsed || isMobileOpen;
 
   const iconStyle = {
@@ -67,14 +60,6 @@ export default function Sidebar({
       id="app-sidebar"
       aria-label="CRM navigation"
     >
-      <button
-        type="button"
-        className="sidebar-toggle"
-        onClick={toggleDesktopCollapse}
-        aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-      >
-        {isCollapsed ? <Menu size={16} /> : <ChevronLeft size={16} />}
-      </button>
 
       <button
         type="button"

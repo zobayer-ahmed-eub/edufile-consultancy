@@ -914,3 +914,12 @@
     display: none !important;
   }
 }
+
+
+/* =========================================================
+   FINAL DUPLICATE HAMBURGER GUARD
+   App.jsx .crm-menu-trigger is the ONLY navigation/collapse button.
+========================================================= */
+.sidebar-toggle {
+  display: none !important;
+}

@@ -14,7 +14,7 @@ import AdminSettings from './components/AdminSettings'
 import './assets/main.css'
 import './assets/responsive.css'
 
-import { Menu, Search, X } from 'lucide-react';
+import { Menu, Search, X, LayoutDashboard, Users, Receipt, CheckSquare, FolderOpen } from 'lucide-react';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('dashboard')
@@ -40,7 +40,30 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') setIsMobileSidebarOpen(false);
+    };
+
+    if (isMobileSidebarOpen) {
+      document.body.classList.add('crm-mobile-menu-open');
+      window.addEventListener('keydown', handleKeyDown);
+    } else {
+      document.body.classList.remove('crm-mobile-menu-open');
+    }
+
+    return () => {
+      document.body.classList.remove('crm-mobile-menu-open');
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isMobileSidebarOpen]);
+
+  useEffect(() => {
     if (window.innerWidth <= 900) setIsMobileSidebarOpen(false);
+  }, [activeTab]);
+
+  useEffect(() => {
+    const main = document.querySelector('.main-content');
+    if (main) main.scrollTo({ top: 0, left: 0, behavior: 'auto' });
   }, [activeTab]);
 
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
@@ -256,6 +279,17 @@ export default function App() {
         `}
       </style>
 
+      <button
+        type="button"
+        className={`mobile-global-menu ${isMobileSidebarOpen ? 'menu-open' : ''}`}
+        aria-label={isMobileSidebarOpen ? 'Close CRM navigation' : 'Open CRM navigation'}
+        aria-expanded={isMobileSidebarOpen}
+        aria-controls="app-sidebar"
+        onClick={() => setIsMobileSidebarOpen((open) => !open)}
+      >
+        {isMobileSidebarOpen ? <X size={23} /> : <Menu size={23} />}
+      </button>
+
       <Sidebar 
         activeTab={activeTab} 
         setActiveTab={setActiveTab} 
@@ -280,10 +314,7 @@ export default function App() {
         <div className="top-header">
           <div className="top-header-main" style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
             <button 
-              onClick={() => {
-                if (window.innerWidth <= 900) setIsMobileSidebarOpen(true);
-                else setIsSidebarCollapsed(!isSidebarCollapsed);
-              }}
+              onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
               className="crm-menu-trigger"
               style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: '5px', borderRadius: '4px', transition: '0.2s', display: 'flex', alignItems: 'center' }}
             >

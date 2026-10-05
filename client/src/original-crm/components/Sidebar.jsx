@@ -54,8 +54,10 @@ export default function Sidebar({
     if (onCollapsedChange) onCollapsedChange(!isCollapsed);
   };
 
+  const showLabels = !isCollapsed || isMobileOpen;
+
   const iconStyle = {
-    margin: isCollapsed ? '0 auto' : '0',
+    margin: showLabels ? '0' : '0 auto',
     flexShrink: 0
   };
 
@@ -96,44 +98,44 @@ export default function Sidebar({
       <div className="menu-container">
         <div className={`menu-item ${activeTab === 'dashboard' ? 'active' : ''}`} onClick={() => chooseTab('dashboard')} title="Dashboard">
           <LayoutDashboard size={20} style={iconStyle} />
-          {!isCollapsed && <span className="menu-text">Dashboard</span>}
+          {showLabels && <span className="menu-text">Dashboard</span>}
         </div>
 
         <div className={`menu-item ${activeTab === 'crm' ? 'active' : ''}`} onClick={() => chooseTab('crm')} title="Smart CRM">
           <Users size={20} style={iconStyle} />
-          {!isCollapsed && <span className="menu-text">Smart CRM</span>}
+          {showLabels && <span className="menu-text">Smart CRM</span>}
         </div>
 
         <div id="nav-invoice" className={`menu-item ${activeTab === 'invoice' ? 'active' : ''}`} onClick={() => chooseTab('invoice')} title="Invoice Generator">
           <FileText size={20} style={iconStyle} />
-          {!isCollapsed && <span className="menu-text">Invoice Gen</span>}
+          {showLabels && <span className="menu-text">Invoice Gen</span>}
         </div>
 
         <div className={`menu-item ${activeTab === 'checklist' ? 'active' : ''}`} onClick={() => chooseTab('checklist')} title="Document Checklist">
           <CheckSquare size={20} style={iconStyle} />
-          {!isCollapsed && <span className="menu-text">Doc Checklist</span>}
+          {showLabels && <span className="menu-text">Doc Checklist</span>}
         </div>
 
         <div className={`menu-item ${activeTab === 'docs' ? 'active' : ''}`} onClick={() => chooseTab('docs')} title="Docs Tracker">
           <FolderOpen size={20} style={iconStyle} />
-          {!isCollapsed && <span className="menu-text">Docs Tracker</span>}
+          {showLabels && <span className="menu-text">Docs Tracker</span>}
         </div>
 
         <div className="menu-item" onClick={() => { window.location.href = '/'; }} title="Open Website">
           <Globe2 size={20} style={iconStyle} />
-          {!isCollapsed && <span className="menu-text">Public Website</span>}
+          {showLabels && <span className="menu-text">Public Website</span>}
         </div>
 
         {isAdmin && (
           <div className={`menu-item ${activeTab === 'settings' ? 'active' : ''}`} onClick={() => chooseTab('settings')} title="Admin Settings">
             <Settings size={20} style={iconStyle} />
-            {!isCollapsed && <span className="menu-text">Admin Settings</span>}
+            {showLabels && <span className="menu-text">Admin Settings</span>}
           </div>
         )}
 
         <div className="menu-item logout-btn" onClick={handleSecureLogout} title="Secure Logout">
           <LogOut size={20} style={iconStyle} />
-          {!isCollapsed && <span className="menu-text">Secure Logout</span>}
+          {showLabels && <span className="menu-text">Secure Logout</span>}
         </div>
       </div>
     </aside>

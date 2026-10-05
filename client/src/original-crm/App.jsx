@@ -279,17 +279,6 @@ export default function App() {
         `}
       </style>
 
-      <button
-        type="button"
-        className={`mobile-global-menu ${isMobileSidebarOpen ? 'menu-open' : ''}`}
-        aria-label={isMobileSidebarOpen ? 'Close CRM navigation' : 'Open CRM navigation'}
-        aria-expanded={isMobileSidebarOpen}
-        aria-controls="app-sidebar"
-        onClick={() => setIsMobileSidebarOpen((open) => !open)}
-      >
-        {isMobileSidebarOpen ? <X size={23} /> : <Menu size={23} />}
-      </button>
-
       <Sidebar 
         activeTab={activeTab} 
         setActiveTab={setActiveTab} 
@@ -313,12 +302,22 @@ export default function App() {
       <div className="main-layout">
         <div className="top-header">
           <div className="top-header-main" style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
-            <button 
-              onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
-              className="crm-menu-trigger"
+            <button
+              type="button"
+              aria-label={isMobileSidebarOpen ? 'Close CRM navigation' : 'Open CRM navigation'}
+              aria-expanded={isMobileSidebarOpen}
+              aria-controls="app-sidebar"
+              onClick={() => {
+                if (window.innerWidth <= 900) {
+                  setIsMobileSidebarOpen((open) => !open);
+                } else {
+                  setIsSidebarCollapsed(!isSidebarCollapsed);
+                }
+              }}
+              className={`crm-menu-trigger ${isMobileSidebarOpen ? 'menu-open' : ''}`}
               style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: '5px', borderRadius: '4px', transition: '0.2s', display: 'flex', alignItems: 'center' }}
             >
-              <Menu size={24} />
+              {isMobileSidebarOpen ? <X size={24} /> : <Menu size={24} />}
             </button>
             
             <div className="search-bar">

@@ -728,128 +728,170 @@
   }
 }
 
-
 /* =========================================================
-   FINAL MOBILE HAMBURGER FIX
-   The menu button is independent of page/section content.
+   FINAL SINGLE-HAMBURGER MOBILE HEADER FIX
 ========================================================= */
 
 .mobile-global-menu {
-  display: none;
+  display: none !important;
 }
 
 @media screen and (max-width: 900px) {
-  /* The fixed hamburger is always available, regardless of active section. */
-  .mobile-global-menu {
-    display: grid !important;
-    place-items: center !important;
-    position: fixed !important;
-    z-index: 1540 !important;
-    top: calc(10px + env(safe-area-inset-top)) !important;
-    left: 12px !important;
-    width: 44px !important;
-    height: 44px !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    border: 1px solid rgba(20, 184, 166, .48) !important;
-    border-radius: 13px !important;
-    background: rgba(8, 25, 40, .98) !important;
-    color: var(--brand-teal) !important;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, .32) !important;
-    cursor: pointer !important;
-    -webkit-tap-highlight-color: transparent;
-    touch-action: manipulation;
-  }
-
-  .mobile-global-menu.menu-open {
-    z-index: 1610 !important;
-    background: var(--brand-teal) !important;
-    color: #06111b !important;
-    border-color: var(--brand-teal) !important;
-  }
-
-  /*
-    Reserve space for the fixed hamburger in the first header row.
-    The search field therefore never sits underneath the button.
-  */
   .top-header {
-    padding-left: 66px !important;
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 900 !important;
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    grid-template-rows: auto auto !important;
+    gap: 9px !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 10px 12px !important;
+    margin: 0 !important;
+    background: var(--bg-card) !important;
+    border-bottom: 1px solid var(--border-color) !important;
+    box-sizing: border-box !important;
   }
 
   .top-header .top-header-main {
-    display: block !important;
+    display: grid !important;
+    grid-template-columns: 44px minmax(0, 1fr) !important;
+    align-items: center !important;
+    gap: 9px !important;
     width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
   }
 
-  /* Desktop collapse control is not needed on mobile. */
   .top-header .crm-menu-trigger {
-    display: none !important;
+    display: grid !important;
+    place-items: center !important;
+    position: static !important;
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 1px solid rgba(20, 184, 166, .55) !important;
+    border-radius: 12px !important;
+    background: rgba(20, 184, 166, .08) !important;
+    color: var(--brand-teal) !important;
+    cursor: pointer !important;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .top-header .crm-menu-trigger.menu-open {
+    background: var(--brand-teal) !important;
+    color: #06111b !important;
   }
 
   .top-header .search-bar {
+    position: relative !important;
     width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+  }
+
+  .top-header .search-bar input {
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 44px !important;
+    box-sizing: border-box !important;
+    font-size: 16px !important;
+    padding-right: 12px !important;
   }
 
   #searchResultsDropdown {
     left: 0 !important;
+    right: auto !important;
     width: 100% !important;
     max-width: 100% !important;
+    min-width: 0 !important;
   }
 
-  /*
-    Drawer layers:
-      menu button 1610 when open
-      sidebar 1600
-      backdrop 1580
-      page/header below
-  */
+  .top-header .header-controls {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .top-header .network-badge {
+    flex: 0 1 auto !important;
+    max-width: calc(100% - 52px) !important;
+    min-width: 0 !important;
+    padding: 5px 9px !important;
+    font-size: 10px !important;
+    overflow: hidden !important;
+    white-space: nowrap !important;
+    text-overflow: ellipsis !important;
+  }
+
+  .top-header .user-profile {
+    flex: 0 0 auto !important;
+    margin: 0 !important;
+    padding: 2px !important;
+  }
+
+  .top-header .user-profile span {
+    display: none !important;
+  }
+
+  .top-header .user-profile img {
+    width: 34px !important;
+    height: 34px !important;
+  }
+
   .app-container .sidebar,
   .app-container .sidebar.collapsed {
-    z-index: 1600 !important;
+    z-index: 1300 !important;
     width: min(86vw, 310px) !important;
   }
 
   .mobile-sidebar-backdrop {
-    z-index: 1580 !important;
+    z-index: 1250 !important;
   }
 
   .sidebar-mobile-close {
-    z-index: 1620 !important;
+    z-index: 1310 !important;
   }
 
-  body.crm-mobile-menu-open {
-    overflow: hidden !important;
-    touch-action: none;
+  .main-content {
+    padding-top: 14px !important;
+    padding-bottom: calc(18px + env(safe-area-inset-bottom)) !important;
   }
 
-  body.crm-mobile-menu-open .sidebar {
-    touch-action: pan-y;
-  }
-
-  /* Remove the earlier supplementary bottom bar completely. */
   .mobile-bottom-nav {
     display: none !important;
-  }
-
-  /*
-    Keep content clear of the browser UI. There is no fixed app navigation
-    at the bottom anymore, so unnecessary extra bottom padding is removed.
-  */
-  .main-content {
-    padding-bottom: calc(20px + env(safe-area-inset-bottom)) !important;
   }
 }
 
 @media screen and (max-width: 420px) {
-  .mobile-global-menu {
-    left: 9px !important;
-    width: 42px !important;
-    height: 42px !important;
+  .top-header {
+    padding: 8px 9px !important;
+    gap: 7px !important;
   }
 
-  .top-header {
-    padding-left: 59px !important;
-    padding-right: 9px !important;
+  .top-header .top-header-main {
+    grid-template-columns: 42px minmax(0, 1fr) !important;
+    gap: 7px !important;
+  }
+
+  .top-header .crm-menu-trigger {
+    width: 42px !important;
+    height: 42px !important;
+    min-width: 42px !important;
+  }
+
+  .top-header .search-bar input {
+    height: 42px !important;
   }
 
   .app-container .sidebar,
@@ -859,7 +901,6 @@
 }
 
 @media screen and (min-width: 901px) {
-  .mobile-global-menu,
   .mobile-sidebar-backdrop,
   .sidebar-mobile-close {
     display: none !important;
@@ -867,7 +908,9 @@
 }
 
 @media print {
-  .mobile-global-menu {
+  .crm-menu-trigger,
+  .mobile-sidebar-backdrop,
+  .sidebar-mobile-close {
     display: none !important;
   }
 }

@@ -3,12 +3,82 @@ import Flatpickr from 'react-flatpickr';
 import 'flatpickr/dist/themes/dark.css';
 import { doc, getDoc, setDoc, collection, query, orderBy, limit, getDocs, serverTimestamp } from 'firebase/firestore';
 import { db, auth } from '../firebase';
-import { Receipt, Archive, Trash2, Download, MessageCircle } from 'lucide-react';
+import { Receipt, Archive, Trash2, Download, MessageCircle, Printer } from 'lucide-react';
 
 const openWhatsAppChat = (message) => {
-  if (window.openEdufileWhatsApp) return window.openEdufileWhatsApp(message);
-  window.open(`https://wa.me/?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
+  const url = `whatsapp://send?text=${encodeURIComponent(message)}`;
+  const a = document.createElement('a');
+  a.href = url;
+  a.click();
 };
+
+
+// Prints a complete invoice HTML document without opening a new browser tab.
+// A hidden iframe is created only for the duration of the print operation.
+const printHtmlInHiddenFrame = (html) => new Promise((resolve, reject) => {
+  const oldFrame = document.getElementById('edufile-invoice-print-frame');
+  if (oldFrame) oldFrame.remove();
+
+  const frame = document.createElement('iframe');
+  frame.id = 'edufile-invoice-print-frame';
+  frame.setAttribute('title', 'EduFile Invoice Print');
+  frame.style.position = 'fixed';
+  frame.style.right = '0';
+  frame.style.bottom = '0';
+  frame.style.width = '1px';
+  frame.style.height = '1px';
+  frame.style.opacity = '0';
+  frame.style.border = '0';
+  frame.style.pointerEvents = 'none';
+
+  const cleanup = () => setTimeout(() => {
+    if (frame.parentNode) frame.remove();
+  }, 1500);
+
+  const waitForImages = (doc) => {
+    const images = Array.from(doc.images || []);
+    if (!images.length) return Promise.resolve();
+
+    return Promise.all(images.map((img) => {
+      if (img.complete) return Promise.resolve();
+      return new Promise((done) => {
+        const finish = () => done();
+        img.addEventListener('load', finish, { once: true });
+        img.addEventListener('error', finish, { once: true });
+        setTimeout(finish, 3000);
+      });
+    }));
+  };
+
+  frame.onload = async () => {
+    try {
+      const printWindow = frame.contentWindow;
+      const printDocument = frame.contentDocument || printWindow?.document;
+      if (!printWindow || !printDocument) throw new Error('Print frame could not be prepared.');
+
+      await waitForImages(printDocument);
+      await new Promise(done => setTimeout(done, 150));
+
+      printWindow.focus();
+      printWindow.print();
+      resolve();
+      cleanup();
+    } catch (err) {
+      cleanup();
+      reject(err);
+    }
+  };
+
+  document.body.appendChild(frame);
+
+  try {
+    // srcdoc keeps the print document inside the current page, so there is no about:blank tab.
+    frame.srcdoc = html;
+  } catch (err) {
+    cleanup();
+    reject(err);
+  }
+});
 
 export default function InvoiceView() {
   const [notification, setNotification] = useState({ msg: '', type: '' });
@@ -141,6 +211,293 @@ export default function InvoiceView() {
 
   const handleBankDetailChange = (field, value) => setBankDetails(prev => ({ ...prev, [field]: value }));
 
+  const buildInvoiceHtml = () => {
+    let itemsHtml = '';
+    items.forEach((item, index) => {
+      const rowTotal = (Number(item.qty) || 0) * (Number(item.price) || 0);
+      itemsHtml += `
+        <tr>
+          <td style="border-bottom: 1px solid rgba(255,255,255,0.2); padding: 10px; text-align: center; font-size: 12px; color: #ffffff;">${String(index + 1).padStart(2, '0')}</td>
+          <td style="border-bottom: 1px solid rgba(255,255,255,0.2); padding: 10px; text-align: left; font-size: 12px; color: #ffffff; font-weight: bold;">${item.desc}</td>
+          <td style="border-bottom: 1px solid rgba(255,255,255,0.2); padding: 10px; text-align: center; font-size: 12px; color: #ffffff;">${item.qty}</td>
+          <td style="border-bottom: 1px solid rgba(255,255,255,0.2); padding: 10px; text-align: center; font-size: 12px; color: ${Number(item.price) < 0 ? '#ffcccc' : '#ffffff'};">${item.price}</td>
+          <td style="border-bottom: 1px solid rgba(255,255,255,0.2); padding: 10px; text-align: right; font-size: 12px; color: ${rowTotal < 0 ? '#ffcccc' : '#ffffff'};">${rowTotal.toFixed(2)}</td>
+        </tr>
+      `;
+    });
+
+    let totalsHtml = `
+      <tr>
+        <td colspan="2" style="border: none;"></td>
+        <td colspan="2" style="border-bottom: 1px solid rgba(255,255,255,0.3); padding: 12px 15px; text-align: right; color: #ffffff; font-weight: bold; font-size: 11px; white-space: nowrap; letter-spacing: 1px;">TOTAL AMOUNT</td>
+        <td style="border-bottom: 1px solid rgba(255,255,255,0.3); padding: 12px 10px; text-align: right; font-size: 13px; font-weight: bold; color: #ffffff;">${subTotal.toFixed(2)}</td>
+      </tr>
+    `;
+    if (Number(discountAmount) > 0) {
+      totalsHtml += `
+      <tr>
+        <td colspan="2" style="border: none;"></td>
+        <td colspan="2" style="border-bottom: 1px solid rgba(255,255,255,0.3); padding: 12px 15px; text-align: right; color: #ffcccc; font-weight: bold; font-size: 11px; white-space: nowrap; letter-spacing: 1px;">DISCOUNT</td>
+        <td style="border-bottom: 1px solid rgba(255,255,255,0.3); padding: 12px 10px; text-align: right; font-size: 13px; font-weight: bold; color: #ffcccc;">- ${Number(discountAmount).toFixed(2)}</td>
+      </tr>
+      <tr>
+        <td colspan="2" style="border: none;"></td>
+        <td colspan="2" style="border-bottom: 1px solid rgba(255,255,255,0.3); padding: 12px 15px; text-align: right; color: #d4af37; font-weight: bold; font-size: 11px; white-space: nowrap; letter-spacing: 1px;">DISCOUNTED GRAND TOTAL</td>
+        <td style="border-bottom: 1px solid rgba(255,255,255,0.3); padding: 12px 10px; text-align: right; font-size: 13px; font-weight: bold; color: #d4af37;">${discountedTotal.toFixed(2)}</td>
+      </tr>
+      `;
+    }
+    if (Number(advPaid) > 0) {
+      totalsHtml += `
+      <tr>
+        <td colspan="2" style="border: none;"></td>
+        <td colspan="2" style="border-bottom: 1px solid rgba(255,255,255,0.3); padding: 12px 15px; text-align: right; color: #ffcccc; font-weight: bold; font-size: 11px; white-space: nowrap; letter-spacing: 1px;">ADVANCE PAID</td>
+        <td style="border-bottom: 1px solid rgba(255,255,255,0.3); padding: 12px 10px; text-align: right; font-size: 13px; font-weight: bold; color: #ffcccc;">- ${Number(advPaid).toFixed(2)}</td>
+      </tr>
+      `;
+    }
+    totalsHtml += `
+      <tr>
+        <td colspan="2" style="border: none;"></td>
+        <td colspan="2" style="border-bottom: 2px solid #ffffff; padding: 15px 15px; text-align: right; color: #d4af37; font-weight: bold; font-size: 13px; white-space: nowrap; letter-spacing: 1px;">NET DUE</td>
+        <td style="border-bottom: 2px solid #ffffff; padding: 15px 10px; text-align: right; font-size: 16px; font-weight: bold; color: #d4af37;">${netTotal.toFixed(2)}</td>
+      </tr>
+    `;
+
+    let paymentHtml = '';
+    if (payMethod === 'Bank') {
+      paymentHtml = `
+        <tr><td style="text-align: left; padding: 4px 0; border: none; font-size: 11px; width: 120px; color: #a9c2d9; white-space: nowrap;">ACCOUNT NUMBER:</td><td style="text-align: left; padding: 4px 0; border: none; font-size: 11px; font-weight: bold; color: #ffffff; word-break: break-all;">${bankDetails.accNum || 'N/A'}</td></tr>
+        <tr><td style="text-align: left; padding: 4px 0; border: none; font-size: 11px; width: 120px; color: #a9c2d9; white-space: nowrap;">ACCOUNT NAME:</td><td style="text-align: left; padding: 4px 0; border: none; font-size: 11px; font-weight: bold; color: #ffffff; word-break: break-word;">${bankDetails.accName || 'N/A'}</td></tr>
+        <tr><td style="text-align: left; padding: 4px 0; border: none; font-size: 11px; width: 120px; color: #a9c2d9; white-space: nowrap;">BANK NAME:</td><td style="text-align: left; padding: 4px 0; border: none; font-size: 11px; font-weight: bold; color: #ffffff; word-break: break-word;">${bankDetails.bank || 'N/A'}</td></tr>
+        <tr><td style="text-align: left; padding: 4px 0; border: none; font-size: 11px; width: 120px; color: #a9c2d9; white-space: nowrap;">BRANCH NAME:</td><td style="text-align: left; padding: 4px 0; border: none; font-size: 11px; font-weight: bold; color: #ffffff; word-break: break-word;">${bankDetails.branch || 'N/A'}</td></tr>
+        <tr><td style="text-align: left; padding: 4px 0; border: none; font-size: 11px; width: 120px; color: #a9c2d9; white-space: nowrap;">ROUTING NUMBER:</td><td style="text-align: left; padding: 4px 0; border: none; font-size: 11px; font-weight: bold; color: #ffffff; word-break: break-all;">${bankDetails.routing || 'N/A'}</td></tr>
+        <tr><td style="text-align: left; padding: 4px 0; border: none; font-size: 11px; width: 120px; color: #a9c2d9; white-space: nowrap;">SWIFT CODE:</td><td style="text-align: left; padding: 4px 0; border: none; font-size: 11px; font-weight: bold; color: #ffffff; word-break: break-all;">${bankDetails.swift || 'N/A'}</td></tr>
+      `;
+    } else if (payMethod === 'bKash') {
+      paymentHtml = `
+        <tr><td style="text-align: left; padding: 4px 0; border: none; font-size: 11px; width: 120px; color: #a9c2d9; white-space: nowrap;">bKash NUMBER:</td><td style="text-align: left; padding: 4px 0; border: none; font-size: 11px; font-weight: bold; color: #ffffff; word-break: break-all;">${bkashPhone || 'N/A'}</td></tr>
+        <tr><td style="text-align: left; padding: 4px 0; border: none; font-size: 11px; width: 120px; color: #a9c2d9; white-space: nowrap;">TRANSACTION ID:</td><td style="text-align: left; padding: 4px 0; border: none; font-size: 11px; font-weight: bold; color: #ffffff; word-break: break-all;">${bkashTrx || 'N/A'}</td></tr>
+      `;
+    } else {
+      paymentHtml = `<tr><td style="text-align: left; padding: 4px 0; border: none; font-size: 14px; font-weight: bold; color: #ffffff;">CASH PAYMENT</td></tr>`;
+    }
+
+    // 💡 FIXED HTML STRING: Removed "margin-top: auto" and "min-height: 296.5mm" so it perfectly flows exactly after the table on any page!
+    const finalHtmlString = `
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <meta charset="UTF-8">
+        <style>
+          @page { size: A4 portrait; margin: 0; padding: 0; }
+          body, html { 
+              margin: 0; 
+              padding: 0; 
+              background-color: #15304b !important; /* Forces the entire background to be blue */
+              font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+              -webkit-print-color-adjust: exact; 
+              print-color-adjust: exact; 
+              min-height: 100vh;
+          }
+          
+          /* Cover Page - Strict 1 page */
+          .cover-page { 
+              width: 210mm; 
+              height: 296.5mm; 
+              position: relative; 
+              overflow: hidden; 
+              page-break-after: always; 
+              background-color: #ffffff !important; 
+              box-sizing: border-box; 
+          }
+          .cover-bg-img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
+          .cover-content { position: relative; z-index: 10; padding: 50px; display: flex; flex-direction: column; height: 100%; box-sizing: border-box; }
+          
+          /* Details Page */
+          .details-page { 
+              width: 210mm; 
+              padding: 50px; 
+              box-sizing: border-box; 
+              color: white; 
+              background-color: #15304b; 
+          }
+          
+          .service-table { width: 100%; border-collapse: collapse; margin-top: 15px; page-break-inside: auto; }
+          .service-table tr { page-break-inside: avoid; page-break-after: auto; }
+          .service-table th { border-top: 1px solid #fff; border-bottom: 1px solid #fff; padding: 10px; color: #d4af37; text-align: center; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; }
+          
+          /* The entire Footer block - Flows naturally under the table now */
+          .footer-section { 
+              padding-top: 30px; 
+              page-break-inside: avoid;
+          }
+        </style>
+      </head>
+      <body>
+        <!-- PAGE 1: COVER PAGE -->
+        <div class="cover-page">
+          <img src="https://i.postimg.cc/vZCf5zDm/image1.jpg" class="cover-bg-img" />
+          <div class="cover-content">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+               <div>
+                   <h1 style="font-size: 32px; color: #ffffff; font-weight: normal; margin: 0; margin-top: 30px;">EDUFILE CONSULTANCY</h1>
+                   <div style="margin-top: 50px; color: #ffffff;">
+                      <div style="font-size: 26px; font-weight: bold;">Service Bill</div>
+                      <div style="font-size: 16px; margin-top: 5px;">Professional Educational Documentation</div>
+                      <div style="width: 320px; height: 3px; background-color: #d4af37; margin-top: 8px;"></div>
+                      <div style="width: 250px; height: 1px; background-color: #d4af37; margin-top: 4px;"></div>
+                   </div>
+               </div>
+               <img src="https://i.postimg.cc/Wb8PDWWz/Stylized-Open-Book-Logo-for-Edu-File-(1).png" style="position: absolute; top: 20px; right: 50px; width: 280px; z-index: 20; object-fit: contain;" />
+            </div>
+            <div style="text-align: center; margin-top: 130px; color: #ffffff; flex-grow: 1;">
+                <div style="font-size: 22px; font-weight: bold; letter-spacing: 1px;">PREPARED - FOR</div>
+                <div style="font-size: 28px; margin-top: 15px; color: #d4af37; font-weight: bold; text-transform: uppercase;">${coverName || "CLIENT NAME"}</div>
+                ${refBy && refBy.trim() !== "" ? `
+                <div style="margin-top: 30px;">
+                    <div style="font-size: 14px; font-weight: bold; letter-spacing: 1px; color: #a9c2d9;">REFERRED BY</div>
+                    <div style="font-size: 20px; margin-top: 5px; color: #ffffff; font-weight: bold;">${refBy}</div>
+                </div>` : ''}
+            </div>
+            <div style="position: absolute; bottom: 80px; left: 50px; color: #ffffff;">
+                <div style="font-weight: bold; font-size: 16px; margin-bottom: 10px;">DATE</div>
+                <div style="font-size: 18px;">${invDate}</div>
+            </div>
+            <div style="position: absolute; bottom: 80px; right: 50px; color: #ffffff; text-align: right;">
+                <div style="font-weight: bold; font-size: 16px; margin-bottom: 10px; color: #ffffff;">CONTACT US</div> 
+                <div style="font-size: 14px; margin-bottom: 5px;">+8801738-851260</div> 
+                <div style="font-size: 14px;">edufile.consultancy@gmail.com</div> 
+            </div>
+          </div>
+        </div>
+
+        <!-- PAGE 2: DETAILS PAGE (Auto Expands) -->
+        <div class="details-page">
+            <div class="main-content">
+                <div style="text-align: right; border-bottom: 2px solid #ffffff; padding-bottom: 10px; font-size: 12px; font-weight: bold; letter-spacing: 1px; color: #ffffff;">
+                    EFC | EDUFILE CONSULTANCY
+                </div>
+                <div style="margin-top: 30px; margin-bottom: 20px;">
+                    <div style="font-size: 12px; margin-bottom: 5px; text-transform: uppercase; color: #ffffff;">INVOICE NUMBER</div>
+                    <div style="font-size: 14px; color: #ffffff;">${invNum}</div>
+                </div>
+                <div style="border-bottom: 1px solid #ffffff; margin-bottom: 30px;"></div>
+                
+                <table style="width: 100%; border: none; margin-bottom: 20px; color: #ffffff;">
+                  <tbody>
+                    <tr>
+                        <td style="width: 33%; vertical-align: top; text-align: left; padding: 0;">
+                          <div style="font-size: 16px; margin-bottom: 15px; color: #ffffff;">&#10148; BILL TO</div>
+                          <div style="font-size: 14px; text-transform: uppercase; font-weight: bold;">${coverName}</div>
+                          <div style="font-size: 12px; margin-top: 5px;">Valued Client</div>
+                        </td>
+                        <td style="width: 33%; vertical-align: top; border-left: 2px solid #ffffff; padding-left: 20px; text-align: left;">
+                          <div style="font-size: 12px; margin-bottom: 5px; color: #a9c2d9;">INVOICE DATE</div>
+                          <div style="font-size: 13px; margin-bottom: 20px; font-weight: bold;">${invDate}</div>
+                          <div style="font-size: 12px; margin-bottom: 5px; color: #a9c2d9;">REFERENCE</div>
+                          <div style="font-size: 13px; font-weight: bold;">${invRef || 'N/A'}</div>
+                        </td>
+                        <td style="width: 33%; vertical-align: top; border-left: 2px solid #ffffff; padding-left: 20px; text-align: left;">
+                          <div style="font-size: 12px; margin-bottom: 5px; color: #a9c2d9;">DUE DATE</div>
+                          <div style="font-size: 13px; margin-bottom: 20px; font-weight: bold;">${dueDate}</div>
+                          <div style="font-size: 12px; margin-bottom: 5px; color: #a9c2d9;">STATUS</div>
+                          <div style="font-size: 13px; text-transform: uppercase; color: ${invStatus === 'Paid' ? '#10b981' : invStatus === 'Cancelled' ? '#ef4444' : '#ffffff'}; font-weight: bold;">${invStatus}</div>
+                        </td>
+                    </tr>
+                  </tbody>
+                </table>
+
+                <div style="font-size: 18px; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 1px; color: #d4af37;">
+                    SERVICE DETAILS
+                </div>
+                
+                <table class="service-table">
+                    <thead>
+                      <tr>
+                        <th style="width: 10%;">NO</th>
+                        <th style="width: 40%; text-align: left;">DESCRIPTION</th>
+                        <th style="width: 15%;">QTY</th>
+                        <th style="width: 15%;">UNIT PRICE</th>
+                        <th style="width: 20%; text-align: right;">TOTAL</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${itemsHtml}
+                    </tbody>
+                    <tbody>
+                      ${totalsHtml}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- 💡 FOOTER BLOCK - Flows directly under the table -->
+            <div class="footer-section">
+              <div style="display: flex; gap: 40px;">
+                <div style="flex: 1;">
+                  <div style="font-size: 14px; text-transform: uppercase; letter-spacing: 1px; color: #d4af37; margin-bottom: 10px; font-weight: bold;">TERMS & CONDITIONS</div>
+                  <div style="font-size: 11px; color: #a9c2d9; line-height: 1.6; text-align: justify;">
+                      Payment is due within 14 days from the invoice date. Late payments may incur additional charges. Please make all payments to the designated bank account or mobile wallet provided. For any queries regarding this invoice, please contact our support team.
+                  </div>
+                </div>
+                <div style="flex: 1;">
+                  <div style="font-size: 14px; text-transform: uppercase; letter-spacing: 1px; color: #d4af37; margin-bottom: 10px; font-weight: bold;">
+                    ${payMethod === 'Bank' ? 'BANK DETAILS' : payMethod === 'bKash' ? 'bKash DETAILS' : 'PAYMENT INFO'}
+                  </div>
+                  <table style="width: 100%; border: none;">
+                    <tbody>
+                      ${paymentHtml}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 40px; margin-bottom: 20px;">
+                  <div style="width: 180px; text-align: center;">
+                      <div style="height: 60px; margin-bottom: 5px; display: flex; justify-content: center; align-items: flex-end;">
+                        <img src="https://i.postimg.cc/7LkVYWgV/signature.png" style="max-height: 100%; max-width: 100%; object-fit: contain;" />
+                      </div>
+                      <div style="border-top: 1px solid rgba(255,255,255,0.5); padding-top: 8px; text-align: center; font-size: 11px; color: #ffffff; text-transform: uppercase; letter-spacing: 1px; font-weight: bold;">Authorized Signature</div>
+                  </div>
+                  <div style="text-align: right;">
+                      <div style="font-size: 14px; font-style: italic; color: #d4af37; letter-spacing: 1px;">"Excellence in Professional Documentation"</div>
+                  </div>
+              </div>
+              
+              <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 20px;">
+                  <div style="display: flex; align-items: center; gap: 12px;">
+                      <img src="https://i.postimg.cc/W38M5pqP/Stylized-Open-Book-Logo-for-Edu-File1.png" style="height: 40px; object-fit: contain;" />
+                      <div style="font-size: 16px; font-weight: 900; color: #ffffff; letter-spacing: 1px; line-height: 1.1;">EduFile<br/>Consultancy</div>
+                  </div>
+                  <div style="text-align: right;">
+                    <div style="font-size: 13px; font-weight: bold; color: #ffffff; letter-spacing: 1px;">+8801738-851260</div>
+                    <div style="font-size: 12px; color: #a9c2d9; margin-top: 3px;">edufile.consultancy@gmail.com</div>
+                  </div>
+              </div>
+            </div>
+        </div>
+      </body>
+      </html>
+    `;
+    return finalHtmlString;
+  };
+
+  const handlePrintInvoice = async () => {
+    if (!coverName.trim()) return showNotify("Customer Name is required.", "error");
+    if (!invNum.trim()) return showNotify("Invoice Number is required.", "error");
+
+    showNotify("Preparing print preview...", "loading");
+
+    try {
+      const finalHtmlString = buildInvoiceHtml();
+      await printHtmlInHiddenFrame(finalHtmlString);
+      showNotify("Print dialog opened. Choose your printer or Save as PDF.", "success");
+    } catch (err) {
+      console.error('Invoice print error:', err);
+      showNotify("Could not open the print dialog. Check DevTools.", "error");
+    }
+  };
+
   const handleExportPDF = async (e) => {
     e.preventDefault();
     if (!coverName.trim()) return showNotify("Customer Name is required.", "error");
@@ -168,279 +525,21 @@ export default function InvoiceView() {
 
       await setDoc(invRefDoc, payload, { merge: true });
 
-      let itemsHtml = '';
-      items.forEach((item, index) => {
-        const rowTotal = (Number(item.qty) || 0) * (Number(item.price) || 0);
-        itemsHtml += `
-          <tr>
-            <td style="border-bottom: 1px solid rgba(255,255,255,0.2); padding: 10px; text-align: center; font-size: 12px; color: #ffffff;">${String(index + 1).padStart(2, '0')}</td>
-            <td style="border-bottom: 1px solid rgba(255,255,255,0.2); padding: 10px; text-align: left; font-size: 12px; color: #ffffff; font-weight: bold;">${item.desc}</td>
-            <td style="border-bottom: 1px solid rgba(255,255,255,0.2); padding: 10px; text-align: center; font-size: 12px; color: #ffffff;">${item.qty}</td>
-            <td style="border-bottom: 1px solid rgba(255,255,255,0.2); padding: 10px; text-align: center; font-size: 12px; color: ${Number(item.price) < 0 ? '#ffcccc' : '#ffffff'};">${item.price}</td>
-            <td style="border-bottom: 1px solid rgba(255,255,255,0.2); padding: 10px; text-align: right; font-size: 12px; color: ${rowTotal < 0 ? '#ffcccc' : '#ffffff'};">${rowTotal.toFixed(2)}</td>
-          </tr>
-        `;
-      });
-
-      let totalsHtml = `
-        <tr>
-          <td colspan="2" style="border: none;"></td>
-          <td colspan="2" style="border-bottom: 1px solid rgba(255,255,255,0.3); padding: 12px 15px; text-align: right; color: #ffffff; font-weight: bold; font-size: 11px; white-space: nowrap; letter-spacing: 1px;">TOTAL AMOUNT</td>
-          <td style="border-bottom: 1px solid rgba(255,255,255,0.3); padding: 12px 10px; text-align: right; font-size: 13px; font-weight: bold; color: #ffffff;">${subTotal.toFixed(2)}</td>
-        </tr>
-      `;
-      if (Number(discountAmount) > 0) {
-        totalsHtml += `
-        <tr>
-          <td colspan="2" style="border: none;"></td>
-          <td colspan="2" style="border-bottom: 1px solid rgba(255,255,255,0.3); padding: 12px 15px; text-align: right; color: #ffcccc; font-weight: bold; font-size: 11px; white-space: nowrap; letter-spacing: 1px;">DISCOUNT</td>
-          <td style="border-bottom: 1px solid rgba(255,255,255,0.3); padding: 12px 10px; text-align: right; font-size: 13px; font-weight: bold; color: #ffcccc;">- ${Number(discountAmount).toFixed(2)}</td>
-        </tr>
-        <tr>
-          <td colspan="2" style="border: none;"></td>
-          <td colspan="2" style="border-bottom: 1px solid rgba(255,255,255,0.3); padding: 12px 15px; text-align: right; color: #d4af37; font-weight: bold; font-size: 11px; white-space: nowrap; letter-spacing: 1px;">DISCOUNTED GRAND TOTAL</td>
-          <td style="border-bottom: 1px solid rgba(255,255,255,0.3); padding: 12px 10px; text-align: right; font-size: 13px; font-weight: bold; color: #d4af37;">${discountedTotal.toFixed(2)}</td>
-        </tr>
-        `;
-      }
-      if (Number(advPaid) > 0) {
-        totalsHtml += `
-        <tr>
-          <td colspan="2" style="border: none;"></td>
-          <td colspan="2" style="border-bottom: 1px solid rgba(255,255,255,0.3); padding: 12px 15px; text-align: right; color: #ffcccc; font-weight: bold; font-size: 11px; white-space: nowrap; letter-spacing: 1px;">ADVANCE PAID</td>
-          <td style="border-bottom: 1px solid rgba(255,255,255,0.3); padding: 12px 10px; text-align: right; font-size: 13px; font-weight: bold; color: #ffcccc;">- ${Number(advPaid).toFixed(2)}</td>
-        </tr>
-        `;
-      }
-      totalsHtml += `
-        <tr>
-          <td colspan="2" style="border: none;"></td>
-          <td colspan="2" style="border-bottom: 2px solid #ffffff; padding: 15px 15px; text-align: right; color: #d4af37; font-weight: bold; font-size: 13px; white-space: nowrap; letter-spacing: 1px;">NET DUE</td>
-          <td style="border-bottom: 2px solid #ffffff; padding: 15px 10px; text-align: right; font-size: 16px; font-weight: bold; color: #d4af37;">${netTotal.toFixed(2)}</td>
-        </tr>
-      `;
-
-      let paymentHtml = '';
-      if (payMethod === 'Bank') {
-        paymentHtml = `
-          <tr><td style="text-align: left; padding: 4px 0; border: none; font-size: 11px; width: 120px; color: #a9c2d9; white-space: nowrap;">ACCOUNT NUMBER:</td><td style="text-align: left; padding: 4px 0; border: none; font-size: 11px; font-weight: bold; color: #ffffff; word-break: break-all;">${bankDetails.accNum || 'N/A'}</td></tr>
-          <tr><td style="text-align: left; padding: 4px 0; border: none; font-size: 11px; width: 120px; color: #a9c2d9; white-space: nowrap;">ACCOUNT NAME:</td><td style="text-align: left; padding: 4px 0; border: none; font-size: 11px; font-weight: bold; color: #ffffff; word-break: break-word;">${bankDetails.accName || 'N/A'}</td></tr>
-          <tr><td style="text-align: left; padding: 4px 0; border: none; font-size: 11px; width: 120px; color: #a9c2d9; white-space: nowrap;">BANK NAME:</td><td style="text-align: left; padding: 4px 0; border: none; font-size: 11px; font-weight: bold; color: #ffffff; word-break: break-word;">${bankDetails.bank || 'N/A'}</td></tr>
-          <tr><td style="text-align: left; padding: 4px 0; border: none; font-size: 11px; width: 120px; color: #a9c2d9; white-space: nowrap;">BRANCH NAME:</td><td style="text-align: left; padding: 4px 0; border: none; font-size: 11px; font-weight: bold; color: #ffffff; word-break: break-word;">${bankDetails.branch || 'N/A'}</td></tr>
-          <tr><td style="text-align: left; padding: 4px 0; border: none; font-size: 11px; width: 120px; color: #a9c2d9; white-space: nowrap;">ROUTING NUMBER:</td><td style="text-align: left; padding: 4px 0; border: none; font-size: 11px; font-weight: bold; color: #ffffff; word-break: break-all;">${bankDetails.routing || 'N/A'}</td></tr>
-          <tr><td style="text-align: left; padding: 4px 0; border: none; font-size: 11px; width: 120px; color: #a9c2d9; white-space: nowrap;">SWIFT CODE:</td><td style="text-align: left; padding: 4px 0; border: none; font-size: 11px; font-weight: bold; color: #ffffff; word-break: break-all;">${bankDetails.swift || 'N/A'}</td></tr>
-        `;
-      } else if (payMethod === 'bKash') {
-        paymentHtml = `
-          <tr><td style="text-align: left; padding: 4px 0; border: none; font-size: 11px; width: 120px; color: #a9c2d9; white-space: nowrap;">bKash NUMBER:</td><td style="text-align: left; padding: 4px 0; border: none; font-size: 11px; font-weight: bold; color: #ffffff; word-break: break-all;">${bkashPhone || 'N/A'}</td></tr>
-          <tr><td style="text-align: left; padding: 4px 0; border: none; font-size: 11px; width: 120px; color: #a9c2d9; white-space: nowrap;">TRANSACTION ID:</td><td style="text-align: left; padding: 4px 0; border: none; font-size: 11px; font-weight: bold; color: #ffffff; word-break: break-all;">${bkashTrx || 'N/A'}</td></tr>
-        `;
-      } else {
-        paymentHtml = `<tr><td style="text-align: left; padding: 4px 0; border: none; font-size: 14px; font-weight: bold; color: #ffffff;">CASH PAYMENT</td></tr>`;
-      }
-
-      // 💡 FIXED HTML STRING: Removed "margin-top: auto" and "min-height: 296.5mm" so it perfectly flows exactly after the table on any page!
-      const finalHtmlString = `
-        <!DOCTYPE html>
-        <html>
-        <head>
-          <meta charset="UTF-8">
-          <style>
-            @page { size: A4 portrait; margin: 0; padding: 0; }
-            body, html { 
-                margin: 0; 
-                padding: 0; 
-                background-color: #15304b !important; /* Forces the entire background to be blue */
-                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
-                -webkit-print-color-adjust: exact; 
-                print-color-adjust: exact; 
-                min-height: 100vh;
-            }
-            
-            /* Cover Page - Strict 1 page */
-            .cover-page { 
-                width: 210mm; 
-                height: 296.5mm; 
-                position: relative; 
-                overflow: hidden; 
-                page-break-after: always; 
-                background-color: #ffffff !important; 
-                box-sizing: border-box; 
-            }
-            .cover-bg-img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
-            .cover-content { position: relative; z-index: 10; padding: 50px; display: flex; flex-direction: column; height: 100%; box-sizing: border-box; }
-            
-            /* Details Page */
-            .details-page { 
-                width: 210mm; 
-                padding: 50px; 
-                box-sizing: border-box; 
-                color: white; 
-                background-color: #15304b; 
-            }
-            
-            .service-table { width: 100%; border-collapse: collapse; margin-top: 15px; page-break-inside: auto; }
-            .service-table tr { page-break-inside: avoid; page-break-after: auto; }
-            .service-table th { border-top: 1px solid #fff; border-bottom: 1px solid #fff; padding: 10px; color: #d4af37; text-align: center; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; }
-            
-            /* The entire Footer block - Flows naturally under the table now */
-            .footer-section { 
-                padding-top: 30px; 
-                page-break-inside: avoid;
-            }
-          </style>
-        </head>
-        <body>
-          <!-- PAGE 1: COVER PAGE -->
-          <div class="cover-page">
-            <img src="https://i.postimg.cc/vZCf5zDm/image1.jpg" class="cover-bg-img" />
-            <div class="cover-content">
-              <div style="display: flex; justify-content: space-between; align-items: flex-start;">
-                 <div>
-                     <h1 style="font-size: 32px; color: #ffffff; font-weight: normal; margin: 0; margin-top: 30px;">EDUFILE CONSULTANCY</h1>
-                     <div style="margin-top: 50px; color: #ffffff;">
-                        <div style="font-size: 26px; font-weight: bold;">Service Bill</div>
-                        <div style="font-size: 16px; margin-top: 5px;">Professional Educational Documentation</div>
-                        <div style="width: 320px; height: 3px; background-color: #d4af37; margin-top: 8px;"></div>
-                        <div style="width: 250px; height: 1px; background-color: #d4af37; margin-top: 4px;"></div>
-                     </div>
-                 </div>
-                 <img src="https://i.postimg.cc/Wb8PDWWz/Stylized-Open-Book-Logo-for-Edu-File-(1).png" style="position: absolute; top: 20px; right: 50px; width: 280px; z-index: 20; object-fit: contain;" />
-              </div>
-              <div style="text-align: center; margin-top: 130px; color: #ffffff; flex-grow: 1;">
-                  <div style="font-size: 22px; font-weight: bold; letter-spacing: 1px;">PREPARED - FOR</div>
-                  <div style="font-size: 28px; margin-top: 15px; color: #d4af37; font-weight: bold; text-transform: uppercase;">${coverName || "CLIENT NAME"}</div>
-                  ${refBy && refBy.trim() !== "" ? `
-                  <div style="margin-top: 30px;">
-                      <div style="font-size: 14px; font-weight: bold; letter-spacing: 1px; color: #a9c2d9;">REFERRED BY</div>
-                      <div style="font-size: 20px; margin-top: 5px; color: #ffffff; font-weight: bold;">${refBy}</div>
-                  </div>` : ''}
-              </div>
-              <div style="position: absolute; bottom: 80px; left: 50px; color: #ffffff;">
-                  <div style="font-weight: bold; font-size: 16px; margin-bottom: 10px;">DATE</div>
-                  <div style="font-size: 18px;">${invDate}</div>
-              </div>
-              <div style="position: absolute; bottom: 80px; right: 50px; color: #ffffff; text-align: right;">
-                  <div style="font-weight: bold; font-size: 16px; margin-bottom: 10px; color: #ffffff;">CONTACT US</div> 
-                  <div style="font-size: 14px; margin-bottom: 5px;">+8801738-851260</div> 
-                  <div style="font-size: 14px;">edufile.consultancy@gmail.com</div> 
-              </div>
-            </div>
-          </div>
-
-          <!-- PAGE 2: DETAILS PAGE (Auto Expands) -->
-          <div class="details-page">
-              <div class="main-content">
-                  <div style="text-align: right; border-bottom: 2px solid #ffffff; padding-bottom: 10px; font-size: 12px; font-weight: bold; letter-spacing: 1px; color: #ffffff;">
-                      EFC | EDUFILE CONSULTANCY
-                  </div>
-                  <div style="margin-top: 30px; margin-bottom: 20px;">
-                      <div style="font-size: 12px; margin-bottom: 5px; text-transform: uppercase; color: #ffffff;">INVOICE NUMBER</div>
-                      <div style="font-size: 14px; color: #ffffff;">${invNum}</div>
-                  </div>
-                  <div style="border-bottom: 1px solid #ffffff; margin-bottom: 30px;"></div>
-                  
-                  <table style="width: 100%; border: none; margin-bottom: 20px; color: #ffffff;">
-                    <tbody>
-                      <tr>
-                          <td style="width: 33%; vertical-align: top; text-align: left; padding: 0;">
-                            <div style="font-size: 16px; margin-bottom: 15px; color: #ffffff;">&#10148; BILL TO</div>
-                            <div style="font-size: 14px; text-transform: uppercase; font-weight: bold;">${coverName}</div>
-                            <div style="font-size: 12px; margin-top: 5px;">Valued Client</div>
-                          </td>
-                          <td style="width: 33%; vertical-align: top; border-left: 2px solid #ffffff; padding-left: 20px; text-align: left;">
-                            <div style="font-size: 12px; margin-bottom: 5px; color: #a9c2d9;">INVOICE DATE</div>
-                            <div style="font-size: 13px; margin-bottom: 20px; font-weight: bold;">${invDate}</div>
-                            <div style="font-size: 12px; margin-bottom: 5px; color: #a9c2d9;">REFERENCE</div>
-                            <div style="font-size: 13px; font-weight: bold;">${invRef || 'N/A'}</div>
-                          </td>
-                          <td style="width: 33%; vertical-align: top; border-left: 2px solid #ffffff; padding-left: 20px; text-align: left;">
-                            <div style="font-size: 12px; margin-bottom: 5px; color: #a9c2d9;">DUE DATE</div>
-                            <div style="font-size: 13px; margin-bottom: 20px; font-weight: bold;">${dueDate}</div>
-                            <div style="font-size: 12px; margin-bottom: 5px; color: #a9c2d9;">STATUS</div>
-                            <div style="font-size: 13px; text-transform: uppercase; color: ${invStatus === 'Paid' ? '#10b981' : invStatus === 'Cancelled' ? '#ef4444' : '#ffffff'}; font-weight: bold;">${invStatus}</div>
-                          </td>
-                      </tr>
-                    </tbody>
-                  </table>
-
-                  <div style="font-size: 18px; margin-bottom: 15px; text-transform: uppercase; letter-spacing: 1px; color: #d4af37;">
-                      SERVICE DETAILS
-                  </div>
-                  
-                  <table class="service-table">
-                      <thead>
-                        <tr>
-                          <th style="width: 10%;">NO</th>
-                          <th style="width: 40%; text-align: left;">DESCRIPTION</th>
-                          <th style="width: 15%;">QTY</th>
-                          <th style="width: 15%;">UNIT PRICE</th>
-                          <th style="width: 20%; text-align: right;">TOTAL</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        ${itemsHtml}
-                      </tbody>
-                      <tbody>
-                        ${totalsHtml}
-                      </tbody>
-                  </table>
-              </div>
-              
-              <!-- 💡 FOOTER BLOCK - Flows directly under the table -->
-              <div class="footer-section">
-                <div style="display: flex; gap: 40px;">
-                  <div style="flex: 1;">
-                    <div style="font-size: 14px; text-transform: uppercase; letter-spacing: 1px; color: #d4af37; margin-bottom: 10px; font-weight: bold;">TERMS & CONDITIONS</div>
-                    <div style="font-size: 11px; color: #a9c2d9; line-height: 1.6; text-align: justify;">
-                        Payment is due within 14 days from the invoice date. Late payments may incur additional charges. Please make all payments to the designated bank account or mobile wallet provided. For any queries regarding this invoice, please contact our support team.
-                    </div>
-                  </div>
-                  <div style="flex: 1;">
-                    <div style="font-size: 14px; text-transform: uppercase; letter-spacing: 1px; color: #d4af37; margin-bottom: 10px; font-weight: bold;">
-                      ${payMethod === 'Bank' ? 'BANK DETAILS' : payMethod === 'bKash' ? 'bKash DETAILS' : 'PAYMENT INFO'}
-                    </div>
-                    <table style="width: 100%; border: none;">
-                      <tbody>
-                        ${paymentHtml}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-
-                <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-top: 40px; margin-bottom: 20px;">
-                    <div style="width: 180px; text-align: center;">
-                        <div style="height: 60px; margin-bottom: 5px; display: flex; justify-content: center; align-items: flex-end;">
-                          <img src="https://i.postimg.cc/7LkVYWgV/signature.png" style="max-height: 100%; max-width: 100%; object-fit: contain;" />
-                        </div>
-                        <div style="border-top: 1px solid rgba(255,255,255,0.5); padding-top: 8px; text-align: center; font-size: 11px; color: #ffffff; text-transform: uppercase; letter-spacing: 1px; font-weight: bold;">Authorized Signature</div>
-                    </div>
-                    <div style="text-align: right;">
-                        <div style="font-size: 14px; font-style: italic; color: #d4af37; letter-spacing: 1px;">"Excellence in Professional Documentation"</div>
-                    </div>
-                </div>
-                
-                <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 20px;">
-                    <div style="display: flex; align-items: center; gap: 12px;">
-                        <img src="https://i.postimg.cc/W38M5pqP/Stylized-Open-Book-Logo-for-Edu-File1.png" style="height: 40px; object-fit: contain;" />
-                        <div style="font-size: 16px; font-weight: 900; color: #ffffff; letter-spacing: 1px; line-height: 1.1;">EduFile<br/>Consultancy</div>
-                    </div>
-                    <div style="text-align: right;">
-                      <div style="font-size: 13px; font-weight: bold; color: #ffffff; letter-spacing: 1px;">+8801738-851260</div>
-                      <div style="font-size: 12px; color: #a9c2d9; margin-top: 3px;">edufile.consultancy@gmail.com</div>
-                    </div>
-                </div>
-              </div>
-          </div>
-        </body>
-        </html>
-      `;
+      const finalHtmlString = buildInvoiceHtml();
 
       const filename = `Invoice_${safeInvNum}_${coverName.trim()}.pdf`;
-      const res = await window.electronAPI.saveInvoicePDF(filename, finalHtmlString);
-      
-      if (res.status === 'success') showNotify("Invoice saved and opened successfully!", "success");
-      else showNotify("PDF generation failed: " + res.message, "error");
+
+      // Desktop/Electron build: keep the existing direct-PDF workflow.
+      // Web/Hostinger build: Electron APIs do not exist, so use the native print dialog
+      // instead of opening a blank tab. The user can choose "Save as PDF" there.
+      if (window.electronAPI?.saveInvoicePDF) {
+        const res = await window.electronAPI.saveInvoicePDF(filename, finalHtmlString);
+        if (res.status === 'success') showNotify("Invoice saved successfully!", "success");
+        else showNotify("PDF generation failed: " + res.message, "error");
+      } else {
+        await printHtmlInHiddenFrame(finalHtmlString);
+        showNotify("Print dialog opened. Choose Save as PDF if you want a PDF file.", "success");
+      }
     } catch (err) { 
       showNotify("Export error occurred. Check DevTools.", "error"); 
     }
@@ -639,6 +738,9 @@ export default function InvoiceView() {
         <div style={{ display: 'flex', gap: '15px', flexWrap: 'wrap' }}>
           <button type="button" className="btn btn-secondary" style={{ flex: 1, padding: '20px', fontSize: '1.2rem', textTransform: 'uppercase', background: '#25D366', color: 'white', borderColor: '#25D366', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }} onClick={sendInvoiceWhatsApp}>
             <MessageCircle size={20}/> Notify Internal Group
+          </button>
+          <button type="button" className="btn btn-secondary" style={{ flex: 1, padding: '20px', fontSize: '1.2rem', textTransform: 'uppercase', background: '#2563eb', color: 'white', borderColor: '#2563eb', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }} onClick={handlePrintInvoice}>
+            <Printer size={20}/> PRINT / SAVE AS PDF
           </button>
           <button type="submit" className="btn" style={{ flex: 2, padding: '20px', fontSize: '1.2rem', textTransform: 'uppercase', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
             <Download size={20}/> SAVE RECORD & GENERATE PDF

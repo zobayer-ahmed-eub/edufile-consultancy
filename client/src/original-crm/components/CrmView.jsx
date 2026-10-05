@@ -514,7 +514,7 @@ export default function CrmView() {
   const customServices = selectedServices.filter(s => !coreServicesDef.find(c => c.name === s.name));
 
   return (
-    <div className="animation-fade-in" id="printable-crm">
+    <div className="animation-fade-in crm-page" id="printable-crm">
       <style>
         {`
           @media screen { #crm-print-section { display: none !important; } }
@@ -532,7 +532,7 @@ export default function CrmView() {
       </style>
 
       <div className="no-print">
-        <div style={{ marginBottom: '30px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div className="crm-page-header" style={{ marginBottom: '30px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
             <div>
               <h1 style={{ margin: 0, color: 'var(--brand-teal)', display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -545,7 +545,7 @@ export default function CrmView() {
               {isAdmin ? <ShieldCheck size={16} /> : <User size={16} />} {isAdmin ? 'Admin' : 'Handler'}
             </span>
           </div>
-          <div style={{ display: 'flex', gap: '10px' }}>
+          <div className="crm-page-actions" style={{ display: 'flex', gap: '10px' }}>
             <button id="exportCrmPdfBtn" className="btn btn-secondary" style={{ background: '#3b82f6', color: 'white', borderColor: '#3b82f6', display: 'flex', alignItems: 'center', gap: '8px' }} onClick={handleExportPDF}>
               <Download size={18} /> Export & Print PDF
             </button>
@@ -560,7 +560,7 @@ export default function CrmView() {
             <Sparkles size={20} /> Gemini 3.6 Flash Document Extractor & Checklist Checker
           </div>
           <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '15px' }}>Upload a client document, bank statement, or application copy to auto-fill client details and identify missing documents using Gemini 3.6 Flash.</p>
-          <div style={{ display: 'flex', gap: '15px', alignItems: 'center', flexWrap: 'wrap' }}>
+          <div className="crm-inline-actions" style={{ display: 'flex', gap: '15px', alignItems: 'center', flexWrap: 'wrap' }}>
             <input type="file" accept=".pdf,.png,.jpg,.jpeg,.txt" className="crm-input" style={{ flex: 1, minWidth: '220px', padding: '10px' }} onChange={e => setPdfFile(e.target.files[0])} />
             <button type="button" className="btn" onClick={handleAiExtraction} disabled={isExtracting} style={{ minWidth: '200px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
               {isExtracting ? "Analyzing File..." : <><Sparkles size={18} /> Extract & Check</>}

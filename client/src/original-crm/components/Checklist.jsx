@@ -305,7 +305,7 @@ export default function Checklist() {
   };
 
   return (
-    <div className="animation-fade-in">
+    <div className="animation-fade-in checklist-page">
       <style>
         {`
           .horizontal-scroll-container { overflow-x: auto; width: 100%; -webkit-overflow-scrolling: touch; padding-bottom: 10px; }

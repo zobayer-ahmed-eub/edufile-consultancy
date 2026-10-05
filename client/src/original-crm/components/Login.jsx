@@ -36,8 +36,8 @@ export default function Login() {
   }
 
   return (
-    <div style={{ display:'flex', minHeight:'100vh', width:'100vw', alignItems:'center', justifyContent:'center', backgroundColor:'var(--bg-deep)', padding:'24px' }}>
-      <div style={{ background:'var(--bg-panel)', width:'100%', maxWidth:'460px', padding:'40px', borderRadius:'16px', border:'1px solid var(--border-color)', boxShadow:'0 15px 35px rgba(0,0,0,0.5)' }}>
+    <div className="crm-login-page" style={{ display:'flex', minHeight:'100vh', width:'100vw', alignItems:'center', justifyContent:'center', backgroundColor:'var(--bg-deep)', padding:'24px' }}>
+      <div className="crm-login-card" style={{ background:'var(--bg-panel)', width:'100%', maxWidth:'460px', padding:'40px', borderRadius:'16px', border:'1px solid var(--border-color)', boxShadow:'0 15px 35px rgba(0,0,0,0.5)' }}>
         <a href="/" style={{ display:'inline-flex', alignItems:'center', gap:'7px', color:'var(--text-muted)', textDecoration:'none', fontSize:'13px', marginBottom:'24px' }}><ArrowLeft size={15}/> Back to website</a>
         <div style={{ textAlign:'center', marginBottom:'30px' }}>
           <div style={{ width:'52px', height:'52px', margin:'0 auto 14px', borderRadius:'15px', display:'grid', placeItems:'center', background:'rgba(20,184,166,.12)', border:'1px solid rgba(20,184,166,.35)', color:'var(--brand-teal)' }}><LockKeyhole size={26}/></div>

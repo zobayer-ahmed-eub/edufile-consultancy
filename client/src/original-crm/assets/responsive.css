@@ -1,0 +1,778 @@
+/* =========================================================
+   EDUFILE CRM - FULL RESPONSIVE LAYER
+   Loaded AFTER main.css.
+   Screen-only rules: invoice/checklist print layouts stay A4.
+========================================================= */
+
+@media screen {
+  html, body, #root {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  body {
+    overflow-x: hidden;
+  }
+
+  .app-container,
+  .main-layout,
+  .main-content,
+  .main-content > div,
+  .animation-fade-in,
+  .crm-card,
+  .crm-grid-2,
+  .crm-grid-3,
+  .finance-grid {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .crm-input,
+  input,
+  select,
+  textarea,
+  button {
+    max-width: 100%;
+  }
+
+  img,
+  video,
+  canvas {
+    max-width: 100%;
+  }
+
+  .horizontal-scroll-container,
+  .table-wrapper,
+  .table-wrap {
+    max-width: 100%;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-inline: contain;
+  }
+
+  .horizontal-scroll-container table,
+  .table-wrapper table,
+  .table-wrap table {
+    max-width: none;
+  }
+
+  .sidebar {
+    flex: 0 0 auto;
+  }
+
+  .sidebar-toggle {
+    position: absolute;
+    top: 25px;
+    right: -15px;
+    z-index: 100;
+    background: var(--brand-teal);
+    color: #fff;
+    border: 0;
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 2px 5px rgba(0,0,0,.3);
+  }
+
+  .sidebar-mobile-close {
+    display: none;
+  }
+
+  .sidebar-brand {
+    width: 100%;
+    height: 160px;
+    padding: 0;
+    overflow: hidden;
+    background: #fff;
+  }
+
+  .sidebar-brand img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  .sidebar-mini-brand {
+    text-align: center;
+    padding: 15px 0;
+    border-bottom: 1px solid var(--border-color);
+    margin-bottom: 20px;
+  }
+
+  .sidebar-mini-brand h2 {
+    margin: 0;
+    color: var(--brand-teal);
+    font-size: 1.2rem;
+    font-weight: 900;
+  }
+
+  .mobile-sidebar-backdrop {
+    display: none;
+  }
+
+  .crm-menu-trigger {
+    flex: 0 0 auto;
+  }
+
+  .crm-modal-backdrop {
+    padding: 20px;
+  }
+
+  .crm-modal-panel {
+    max-height: calc(100dvh - 40px);
+    overflow-y: auto !important;
+  }
+
+  .profile-form {
+    min-width: 0;
+  }
+
+  .crm-page-header,
+  .dashboard-welcome,
+  .dashboard-section-header,
+  .header-actions,
+  .admin-settings-hero {
+    max-width: 100%;
+  }
+
+  .admin-settings-tabs {
+    max-width: 100%;
+  }
+
+  .docs-tracker-page [style*="min-width: max-content"] {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* -------- Smaller laptops / tablets -------- */
+@media screen and (max-width: 1180px) {
+  .main-content {
+    padding: 24px !important;
+  }
+
+  .search-bar {
+    width: min(360px, 36vw) !important;
+  }
+
+  .finance-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .crm-grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .crm-card {
+    padding: 20px;
+  }
+}
+
+/* -------- Tablet + mobile navigation -------- */
+@media screen and (max-width: 900px) {
+  body {
+    overflow: hidden;
+  }
+
+  .app-container {
+    display: block !important;
+    width: 100% !important;
+    height: 100dvh !important;
+    min-height: 100dvh !important;
+    overflow: hidden !important;
+  }
+
+  .main-layout {
+    width: 100% !important;
+    height: 100dvh !important;
+    min-height: 100dvh !important;
+    overflow: hidden !important;
+  }
+
+  .sidebar,
+  .sidebar.collapsed {
+    position: fixed !important;
+    z-index: 1002 !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: min(86vw, 280px) !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    transform: translateX(-105%);
+    transition: transform .24s ease !important;
+    box-shadow: 24px 0 60px rgba(0,0,0,.4);
+    padding-top: 0 !important;
+  }
+
+  .sidebar.mobile-open {
+    transform: translateX(0);
+  }
+
+  .sidebar.collapsed .brand-area,
+  .sidebar .brand-area {
+    display: block !important;
+    height: 145px !important;
+    margin-bottom: 14px !important;
+  }
+
+  .sidebar.collapsed .menu-text,
+  .sidebar .menu-text {
+    display: inline !important;
+    opacity: 1 !important;
+  }
+
+  .sidebar.collapsed .menu-item,
+  .sidebar .menu-item {
+    justify-content: flex-start !important;
+    margin: 0 !important;
+    padding: 13px 15px !important;
+  }
+
+  .sidebar .menu-item svg {
+    margin: 0 !important;
+  }
+
+  .sidebar-mini-brand,
+  .sidebar-toggle {
+    display: none !important;
+  }
+
+  .sidebar-mobile-close {
+    display: grid !important;
+    place-items: center;
+    position: absolute;
+    z-index: 3;
+    top: 10px;
+    right: 10px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,.22);
+    background: rgba(6,14,23,.72);
+    color: #fff;
+    cursor: pointer;
+  }
+
+  .menu-container {
+    padding: 0 14px 16px !important;
+    overflow-y: auto !important;
+    min-height: 0;
+  }
+
+  .mobile-sidebar-backdrop {
+    display: block !important;
+    position: fixed;
+    inset: 0;
+    z-index: 1001;
+    border: 0;
+    padding: 0;
+    background: rgba(0,0,0,.58);
+    backdrop-filter: blur(2px);
+  }
+
+  .top-header {
+    height: auto !important;
+    min-height: 70px !important;
+    padding: 10px 14px !important;
+    gap: 10px !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 900 !important;
+  }
+
+  .top-header-main {
+    flex: 1 1 100%;
+    min-width: 0;
+    width: 100%;
+  }
+
+  .search-bar {
+    flex: 1 1 auto !important;
+    width: auto !important;
+    min-width: 0 !important;
+  }
+
+  #searchResultsDropdown {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .search-result-item {
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .header-controls {
+    width: 100% !important;
+    margin-left: 0 !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+  }
+
+  .network-badge {
+    flex: 0 1 auto;
+  }
+
+  .main-content {
+    padding: 16px !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    min-height: 0 !important;
+  }
+
+  .crm-grid-2,
+  .crm-grid-3 {
+    grid-template-columns: 1fr !important;
+  }
+
+  .finance-grid {
+    grid-template-columns: repeat(2, minmax(0,1fr)) !important;
+  }
+
+  .dashboard-welcome {
+    flex-wrap: wrap !important;
+  }
+
+  .dashboard-section-header {
+    align-items: flex-start !important;
+  }
+
+  .dashboard-quick-actions > .btn {
+    flex: 1 1 180px;
+  }
+
+  .crm-page-header {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 14px !important;
+  }
+
+  .crm-page-header > div {
+    min-width: 0;
+  }
+
+  .crm-page-actions {
+    width: 100%;
+    flex-wrap: wrap !important;
+  }
+
+  .crm-page-actions > button {
+    flex: 1 1 190px;
+  }
+
+  .crm-inline-actions {
+    align-items: stretch !important;
+  }
+
+  .crm-inline-actions > input,
+  .crm-inline-actions > button {
+    min-width: 0 !important;
+    flex: 1 1 240px !important;
+  }
+
+  .invoice-page-screen,
+  .docs-tracker-page,
+  .admin-settings-page {
+    padding: 0 !important;
+  }
+
+  .header-actions {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 12px !important;
+  }
+
+  .header-actions > div:last-child {
+    width: 100%;
+    display: flex !important;
+    flex-wrap: wrap !important;
+  }
+
+  .header-actions > div:last-child > button {
+    flex: 1 1 180px;
+  }
+
+  .invoice-totals {
+    width: 100%;
+    align-items: stretch !important;
+  }
+
+  .invoice-totals > div {
+    width: 100%;
+    justify-content: space-between !important;
+    min-width: 0;
+  }
+
+  .invoice-totals .crm-input {
+    max-width: 180px !important;
+  }
+
+  .invoice-action-row {
+    display: grid !important;
+    grid-template-columns: 1fr 1.3fr !important;
+    width: 100%;
+  }
+
+  .invoice-action-row > button {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .admin-settings-hero {
+    flex-wrap: wrap !important;
+    padding: 18px !important;
+  }
+
+  .admin-settings-tabs {
+    flex-wrap: nowrap !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 5px;
+  }
+
+  .admin-settings-tabs > button {
+    white-space: nowrap;
+    flex: 0 0 auto;
+  }
+
+  .admin-service-row {
+    flex-wrap: wrap !important;
+  }
+
+  .admin-service-row > input {
+    flex: 1 1 calc(50% - 12px) !important;
+    min-width: 180px !important;
+  }
+
+  .admin-service-row > button {
+    flex: 0 0 auto;
+  }
+
+  .checklist-page .chk-header,
+  .checklist-page .chk-search-bar,
+  .checklist-page .chk-action-btns {
+    max-width: 100%;
+  }
+
+  .checklist-page .chk-action-btns > button {
+    flex: 1 1 210px;
+    margin-left: 0 !important;
+  }
+
+  .docs-tracker-page [style*="flex: 0 0 320px"] {
+    flex-basis: min(82vw, 320px) !important;
+    width: min(82vw, 320px) !important;
+  }
+
+  .docs-tracker-page [style*="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr))"] {
+    grid-template-columns: 1fr !important;
+  }
+
+  .crm-modal-backdrop,
+  .docs-tracker-page [style*="position: fixed"][style*="width: 100vw"],
+  .crm-page [style*="position: fixed"][style*="width: 100vw"],
+  .invoice-page-screen [style*="position: fixed"][style*="width: 100vw"] {
+    padding: 12px !important;
+    align-items: center !important;
+  }
+
+  .crm-modal-panel,
+  .docs-tracker-page [style*="max-width:"],
+  .crm-page [style*="max-width:"],
+  .invoice-page-screen [style*="max-width:"] {
+    max-width: calc(100vw - 24px) !important;
+  }
+
+  .profile-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .dashboard-cal-container .flatpickr-calendar.inline,
+  .dashboard-cal-container .flatpickr-rContainer,
+  .dashboard-cal-container .flatpickr-days,
+  .dashboard-cal-container .dayContainer {
+    max-width: 100% !important;
+  }
+}
+
+/* -------- Phone -------- */
+@media screen and (max-width: 600px) {
+  .main-content {
+    padding: 10px !important;
+  }
+
+  .top-header {
+    padding: 8px 10px !important;
+  }
+
+  .search-bar input {
+    font-size: 16px !important;
+    padding-right: 12px !important;
+  }
+
+  .network-badge {
+    font-size: 10px !important;
+    padding: 5px 8px !important;
+  }
+
+  .user-profile span {
+    display: none !important;
+  }
+
+  .crm-card {
+    padding: 14px !important;
+    border-radius: 10px !important;
+  }
+
+  .crm-title {
+    font-size: 1rem !important;
+    gap: 8px !important;
+    flex-wrap: wrap !important;
+  }
+
+  .crm-input,
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+
+  .finance-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .profit-amount {
+    font-size: 1.55rem !important;
+  }
+
+  .dashboard-welcome {
+    align-items: flex-start !important;
+  }
+
+  .dashboard-welcome h1 {
+    font-size: 22px !important;
+  }
+
+  .dashboard-welcome > img {
+    width: 44px !important;
+    height: 44px !important;
+  }
+
+  .dashboard-quick-actions {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+  }
+
+  .dashboard-quick-actions > button {
+    width: 100% !important;
+  }
+
+  .dashboard-section-header {
+    flex-direction: column !important;
+  }
+
+  .dashboard-section-header > div {
+    width: 100%;
+  }
+
+  .dashboard-section-header input[type="month"] {
+    width: 100% !important;
+  }
+
+  .crm-page-header h1,
+  .checklist-page h1,
+  .docs-tracker-page h1,
+  .invoice-page-screen h1,
+  .admin-settings-page h1 {
+    font-size: 22px !important;
+    line-height: 1.25;
+    flex-wrap: wrap !important;
+  }
+
+  .crm-page-actions,
+  .crm-inline-actions {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+  }
+
+  .crm-page-actions > button,
+  .crm-inline-actions > input,
+  .crm-inline-actions > button {
+    width: 100% !important;
+  }
+
+  .srv-row-header {
+    display: none !important;
+  }
+
+  .srv-row {
+    min-width: 0 !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 10px !important;
+    padding: 14px 0 !important;
+  }
+
+  .srv-row .srv-item,
+  .srv-row .srv-remarks {
+    grid-column: 1 / -1;
+  }
+
+  .srv-row .crm-input {
+    min-width: 0 !important;
+  }
+
+  .header-actions > div:last-child {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+  }
+
+  .header-actions > div:last-child > button {
+    width: 100% !important;
+  }
+
+  .invoice-totals > div {
+    align-items: center !important;
+    gap: 10px !important;
+  }
+
+  .invoice-totals p {
+    font-size: .82rem !important;
+  }
+
+  .invoice-totals .crm-input {
+    width: 135px !important;
+  }
+
+  .invoice-action-row {
+    grid-template-columns: 1fr !important;
+  }
+
+  .invoice-action-row > button {
+    padding: 15px !important;
+    font-size: 1rem !important;
+  }
+
+  .admin-settings-tabs {
+    gap: 8px !important;
+  }
+
+  .admin-settings-tabs > button {
+    padding: 10px 12px !important;
+    font-size: 12px !important;
+  }
+
+  .admin-service-row {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+  }
+
+  .admin-service-row > input,
+  .admin-service-row > button {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+
+  .checklist-page [style*="padding: 25px"] {
+    padding: 14px !important;
+  }
+
+  .checklist-page [style*="display: flex"][style*="align-items: center"][style*="margin-top: 15px"] {
+    align-items: flex-start !important;
+    flex-direction: column !important;
+  }
+
+  .checklist-page .chk-action-btns {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+  }
+
+  .checklist-page .chk-action-btns > button {
+    width: 100% !important;
+  }
+
+  .docs-tracker-page {
+    padding: 0 !important;
+  }
+
+  .docs-tracker-page [style*="padding: 20px"] {
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+  }
+
+  .docs-tracker-page [style*="min-width: 200px"] {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+
+  .docs-tracker-page [style*="display: flex"][style*="gap: 15px"][style*="min-width: max-content"] {
+    min-width: 0 !important;
+  }
+
+  .docs-tracker-page [style*="flex: 0 0 320px"] {
+    flex: 0 0 86vw !important;
+    width: 86vw !important;
+  }
+
+  .crm-modal-backdrop {
+    align-items: flex-end !important;
+    padding: 8px !important;
+  }
+
+  .crm-modal-panel {
+    width: 100% !important;
+    max-width: none !important;
+    max-height: 92dvh !important;
+    border-radius: 16px 16px 8px 8px !important;
+  }
+
+  .profile-form {
+    padding: 16px !important;
+  }
+
+  .crm-login-page {
+    padding: 12px !important;
+  }
+
+  .crm-login-card {
+    padding: 24px 18px !important;
+    border-radius: 12px !important;
+  }
+}
+
+/* Tiny phones */
+@media screen and (max-width: 380px) {
+  .main-content {
+    padding: 8px !important;
+  }
+
+  .crm-card {
+    padding: 12px !important;
+  }
+
+  .network-badge {
+    max-width: 150px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .invoice-totals .crm-input {
+    width: 110px !important;
+  }
+}
+
+/* Never let screen responsive rules alter printable invoice/checklist pages. */
+@media print {
+  .mobile-sidebar-backdrop,
+  .sidebar-mobile-close {
+    display: none !important;
+  }
+}

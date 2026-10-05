@@ -1,118 +1,141 @@
 import React, { useEffect } from 'react';
 import logo from '../assets/logo.jpg';
 
-// 💡 IMPORTING LUCIDE ICONS FOR SIDEBAR
-import { LayoutDashboard, Users, FileText, CheckSquare, FolderOpen, Settings, LogOut, ChevronLeft, Menu, Globe2 } from 'lucide-react';
+import {
+  LayoutDashboard,
+  Users,
+  FileText,
+  CheckSquare,
+  FolderOpen,
+  Settings,
+  LogOut,
+  ChevronLeft,
+  Menu,
+  Globe2,
+  X
+} from 'lucide-react';
 
-export default function Sidebar({ activeTab, setActiveTab, onLogout, isAdmin, isCollapsed = false, onToggle, onNavigate }) {
-
+export default function Sidebar({
+  activeTab,
+  setActiveTab,
+  onLogout,
+  isAdmin,
+  isCollapsed = false,
+  onCollapsedChange,
+  isMobileOpen = false,
+  onMobileClose
+}) {
   useEffect(() => {
     const handleTabSwitch = (e) => {
       if (e.detail) {
         setActiveTab(e.detail);
-        if (window.innerWidth <= 900) onNavigate?.();
+        if (window.innerWidth <= 900 && onMobileClose) onMobileClose();
       }
     };
+
     window.addEventListener('switch-tab', handleTabSwitch);
     return () => window.removeEventListener('switch-tab', handleTabSwitch);
-  }, [setActiveTab, onNavigate]);
+  }, [setActiveTab, onMobileClose]);
+
+  const chooseTab = (tab) => {
+    setActiveTab(tab);
+    if (window.innerWidth <= 900 && onMobileClose) onMobileClose();
+  };
 
   const handleSecureLogout = () => {
     localStorage.clear();
     sessionStorage.clear();
-    if (onLogout) {
-      onLogout();
-    } else {
-      console.warn("onLogout prop is missing in Sidebar!");
-    }
+
+    if (onLogout) onLogout();
+    else console.warn('onLogout prop is missing in Sidebar!');
+  };
+
+  const toggleDesktopCollapse = () => {
+    if (onCollapsedChange) onCollapsedChange(!isCollapsed);
+  };
+
+  const iconStyle = {
+    margin: isCollapsed ? '0 auto' : '0',
+    flexShrink: 0
   };
 
   return (
-    <div 
-      className={`sidebar ${isCollapsed ? 'collapsed' : ''}`} 
+    <aside
+      className={`sidebar ${isCollapsed ? 'collapsed' : ''} ${isMobileOpen ? 'mobile-open' : ''}`}
       id="app-sidebar"
-      style={{ 
-        position: 'relative', 
-        transition: 'width 0.3s ease',
-        width: isCollapsed ? '80px' : '260px' 
-      }}
+      aria-label="CRM navigation"
     >
-      
-      {/* Toggle Button */}
-      <button 
-        onClick={() => onToggle?.()}
-        style={{ 
-          position: 'absolute', top: '25px', right: '-15px', zIndex: 100, 
-          background: 'var(--brand-teal)', color: '#fff', border: 'none', 
-          borderRadius: '50%', width: '30px', height: '30px', cursor: 'pointer', 
-          display: 'flex', alignItems: 'center', justifyContent: 'center', 
-          boxShadow: '0 2px 5px rgba(0,0,0,0.3)', transition: 'background 0.2s'
-        }}
+      <button
+        type="button"
+        className="sidebar-toggle"
+        onClick={toggleDesktopCollapse}
+        aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
       >
         {isCollapsed ? <Menu size={16} /> : <ChevronLeft size={16} />}
       </button>
 
-      {/* BRANDING AREA */}
-      <div className="brand-area" style={{ 
-        width: '100%', height: isCollapsed ? '0' : '160px', padding: '0', 
-        borderBottom: '1px solid var(--border-color)', marginBottom: '20px',
-        display: isCollapsed ? 'none' : 'block', overflow: 'hidden', backgroundColor: '#fff' 
-      }}>
-        <img src={logo} alt="EduFile Consultancy" style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center' }} />
+      <button
+        type="button"
+        className="sidebar-mobile-close"
+        onClick={onMobileClose}
+        aria-label="Close menu"
+      >
+        <X size={20} />
+      </button>
+
+      <div className="brand-area sidebar-brand">
+        <img src={logo} alt="EduFile Consultancy" />
       </div>
 
       {isCollapsed && (
-        <div style={{ textAlign: 'center', padding: '15px 0', borderBottom: '1px solid var(--border-color)', marginBottom: '20px' }}>
-           <h2 style={{ margin: 0, color: 'var(--brand-teal)', fontSize: '1.2rem', fontWeight: '900' }}>EF</h2>
+        <div className="sidebar-mini-brand">
+          <h2>EF</h2>
         </div>
       )}
-      
-      <div className="menu-container" style={{ padding: isCollapsed ? '0 10px' : '0 15px', flexGrow: 1, display: 'flex', flexDirection: 'column', gap: '5px' }}>
-        
-        <div className={`menu-item ${activeTab === 'dashboard' ? 'active' : ''}`} onClick={() => { setActiveTab('dashboard'); onNavigate?.(); }} title="Dashboard">
-          <LayoutDashboard size={20} style={{ margin: isCollapsed ? '0 auto' : '0' }} />
+
+      <div className="menu-container">
+        <div className={`menu-item ${activeTab === 'dashboard' ? 'active' : ''}`} onClick={() => chooseTab('dashboard')} title="Dashboard">
+          <LayoutDashboard size={20} style={iconStyle} />
           {!isCollapsed && <span className="menu-text">Dashboard</span>}
         </div>
-        
-        <div className={`menu-item ${activeTab === 'crm' ? 'active' : ''}`} onClick={() => { setActiveTab('crm'); onNavigate?.(); }} title="Smart CRM">
-          <Users size={20} style={{ margin: isCollapsed ? '0 auto' : '0' }} />
+
+        <div className={`menu-item ${activeTab === 'crm' ? 'active' : ''}`} onClick={() => chooseTab('crm')} title="Smart CRM">
+          <Users size={20} style={iconStyle} />
           {!isCollapsed && <span className="menu-text">Smart CRM</span>}
         </div>
-        
-        <div id="nav-invoice" className={`menu-item ${activeTab === 'invoice' ? 'active' : ''}`} onClick={() => { setActiveTab('invoice'); onNavigate?.(); }} title="Invoice Gen">
-          <FileText size={20} style={{ margin: isCollapsed ? '0 auto' : '0' }} />
+
+        <div id="nav-invoice" className={`menu-item ${activeTab === 'invoice' ? 'active' : ''}`} onClick={() => chooseTab('invoice')} title="Invoice Generator">
+          <FileText size={20} style={iconStyle} />
           {!isCollapsed && <span className="menu-text">Invoice Gen</span>}
         </div>
-        
-        <div className={`menu-item ${activeTab === 'checklist' ? 'active' : ''}`} onClick={() => { setActiveTab('checklist'); onNavigate?.(); }} title="Doc Checklist">
-          <CheckSquare size={20} style={{ margin: isCollapsed ? '0 auto' : '0' }} />
+
+        <div className={`menu-item ${activeTab === 'checklist' ? 'active' : ''}`} onClick={() => chooseTab('checklist')} title="Document Checklist">
+          <CheckSquare size={20} style={iconStyle} />
           {!isCollapsed && <span className="menu-text">Doc Checklist</span>}
         </div>
 
-        <div className={`menu-item ${activeTab === 'docs' ? 'active' : ''}`} onClick={() => { setActiveTab('docs'); onNavigate?.(); }} title="Docs Tracker">
-          <FolderOpen size={20} style={{ margin: isCollapsed ? '0 auto' : '0' }} />
+        <div className={`menu-item ${activeTab === 'docs' ? 'active' : ''}`} onClick={() => chooseTab('docs')} title="Docs Tracker">
+          <FolderOpen size={20} style={iconStyle} />
           {!isCollapsed && <span className="menu-text">Docs Tracker</span>}
         </div>
-        
-        <div className="menu-item" onClick={() => { window.location.href = '/' }} title="Open Website">
-          <Globe2 size={20} style={{ margin: isCollapsed ? '0 auto' : '0' }} />
+
+        <div className="menu-item" onClick={() => { window.location.href = '/'; }} title="Open Website">
+          <Globe2 size={20} style={iconStyle} />
           {!isCollapsed && <span className="menu-text">Public Website</span>}
         </div>
 
-        {/* 💡 NEW: Admin Settings Tab (Only visible to Admins) */}
         {isAdmin && (
-          <div className={`menu-item ${activeTab === 'settings' ? 'active' : ''}`} onClick={() => { setActiveTab('settings'); onNavigate?.(); }} title="Admin Settings">
-            <Settings size={20} style={{ margin: isCollapsed ? '0 auto' : '0' }} />
+          <div className={`menu-item ${activeTab === 'settings' ? 'active' : ''}`} onClick={() => chooseTab('settings')} title="Admin Settings">
+            <Settings size={20} style={iconStyle} />
             {!isCollapsed && <span className="menu-text">Admin Settings</span>}
           </div>
         )}
-        
-        <div className="menu-item logout-btn" onClick={handleSecureLogout} style={{ marginTop: 'auto', marginBottom: '20px' }} title="Secure Logout">
-          <LogOut size={20} style={{ margin: isCollapsed ? '0 auto' : '0' }} />
+
+        <div className="menu-item logout-btn" onClick={handleSecureLogout} title="Secure Logout">
+          <LogOut size={20} style={iconStyle} />
           {!isCollapsed && <span className="menu-text">Secure Logout</span>}
         </div>
-
       </div>
-    </div>
+    </aside>
   );
 }

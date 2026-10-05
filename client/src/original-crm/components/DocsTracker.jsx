@@ -340,7 +340,7 @@ export default function DocsTracker() {
   const isAdjustingPayment = Number(paymentData.advancePaid) !== Number(paymentData.originalAdvance) || Number(paymentData.duePayment) < 0;
 
   return (
-    <div className="animation-fade-in" style={{ padding: '20px', width: '100%', boxSizing: 'border-box' }}>
+    <div className="animation-fade-in docs-tracker-page" style={{ padding: '20px', width: '100%', boxSizing: 'border-box' }}>
       <style>
         {`
           .data-table-container { width: 100%; overflow-x: auto; overflow-y: auto; max-height: 65vh; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-deep); -webkit-overflow-scrolling: touch; }

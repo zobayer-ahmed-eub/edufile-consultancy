@@ -121,12 +121,12 @@ export default function AdminSettings({ isAdmin }) {
   }
 
   return (
-    <div className="animation-fade-in" style={{ padding: '20px', width: '100%', boxSizing: 'border-box' }}>
+    <div className="animation-fade-in admin-settings-page" style={{ padding: '20px', width: '100%', boxSizing: 'border-box' }}>
       {notification.msg && (
         <div className={`app-notify notify-${notification.type}`} style={{ display: 'block' }}>{notification.msg}</div>
       )}
 
-      <div style={{ background: 'var(--bg-panel)', padding: '25px', borderRadius: '12px', border: '1px solid var(--border-color)', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '15px' }}>
+      <div className="admin-settings-hero" style={{ background: 'var(--bg-panel)', padding: '25px', borderRadius: '12px', border: '1px solid var(--border-color)', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '15px' }}>
         <div style={{ background: 'rgba(59,130,246,0.1)', color: '#3b82f6', padding: '15px', borderRadius: '10px' }}>
           <Settings size={28} />
         </div>
@@ -138,7 +138,7 @@ export default function AdminSettings({ isAdmin }) {
         </div>
       </div>
 
-      <div style={{ display: 'flex', gap: '15px', marginBottom: '25px', flexWrap: 'wrap' }}>
+      <div className="admin-settings-tabs" style={{ display: 'flex', gap: '15px', marginBottom: '25px', flexWrap: 'wrap' }}>
         <button 
           style={{ 
             padding: '12px 20px', borderRadius: '8px', border: 'none', fontWeight: 'bold', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '10px', 
@@ -248,7 +248,7 @@ export default function AdminSettings({ isAdmin }) {
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '20px' }}>
               {services.map((srv, idx) => (
-                <div key={idx} style={{ display: 'flex', gap: '15px', alignItems: 'center', background: 'var(--bg-deep)', padding: '12px 15px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.05)' }}>
+                <div key={idx} className="admin-service-row" style={{ display: 'flex', gap: '15px', alignItems: 'center', background: 'var(--bg-deep)', padding: '12px 15px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.05)' }}>
                   <input type="text" className="crm-input" style={{ flex: 2 }} placeholder="Service Name" value={srv.name} onChange={e => { const n = [...services]; n[idx].name = e.target.value; setServices(n); }} />
                   <input type="number" className="crm-input" style={{ flex: 1 }} placeholder="Raw Cost" value={srv.raw} onChange={e => { const n = [...services]; n[idx].raw = Number(e.target.value); setServices(n); }} />
                   <input type="number" className="crm-input" style={{ flex: 1 }} placeholder="Asking Price" value={srv.asking} onChange={e => { const n = [...services]; n[idx].asking = Number(e.target.value); setServices(n); }} />

@@ -82,8 +82,8 @@ export default function Dashboard({ activeTab, setActiveTab, userProfile, isAdmi
   const firstName = userProfile?.fullName?.split(' ')[0] || 'Team Member';
 
   return (
-    <div className="animation-fade-in">
-      <div style={{ marginBottom: '30px', display: 'flex', alignItems: 'center', gap: '15px' }}>
+    <div className="animation-fade-in dashboard-page">
+      <div className="dashboard-welcome" style={{ marginBottom: '30px', display: 'flex', alignItems: 'center', gap: '15px' }}>
         <img src={userProfile?.photoURL || defaultAvatar} alt="Profile" style={{ width: '50px', height: '50px', borderRadius: '50%', objectFit: 'cover', border: '2px solid var(--brand-teal)', boxShadow: '0 4px 10px rgba(0,0,0,0.3)' }} />
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -96,14 +96,14 @@ export default function Dashboard({ activeTab, setActiveTab, userProfile, isAdmi
         </div>
       </div>
 
-      <div style={{ display: 'flex', gap: '15px', flexWrap: 'wrap', marginBottom: '10px' }}>
+      <div className="dashboard-quick-actions" style={{ display: 'flex', gap: '15px', flexWrap: 'wrap', marginBottom: '10px' }}>
         <button className="btn" style={{ display: 'flex', alignItems: 'center', gap: '8px' }} onClick={() => setActiveTab('crm')}><Plus size={18}/> New Client File</button>
         <button className="btn btn-secondary" style={{ display: 'flex', alignItems: 'center', gap: '8px' }} onClick={() => setActiveTab('docs')}><FolderOpen size={18}/> Docs Tracker</button>
         <button className="btn btn-secondary" style={{ display: 'flex', alignItems: 'center', gap: '8px' }} onClick={() => setActiveTab('invoice')}><Receipt size={18}/> Generate Invoice</button>
         <button className="btn btn-secondary" style={{ display: 'flex', alignItems: 'center', gap: '8px' }} onClick={() => setActiveTab('checklist')}><CheckSquare size={18}/> Run Checklist</button>
       </div>
       
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '30px', marginBottom: '15px', flexWrap: 'wrap', gap: '15px' }}>
+      <div className="dashboard-section-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '30px', marginBottom: '15px', flexWrap: 'wrap', gap: '15px' }}>
         <h2 style={{ margin: 0, fontSize: '18px', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}><BarChart3 size={20} color="var(--brand-teal)"/> Performance Overview</h2>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           <span style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: 'bold' }}>FILTER BY MONTH:</span>

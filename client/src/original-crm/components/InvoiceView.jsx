@@ -485,7 +485,7 @@ export default function InvoiceView() {
   };
 
   return (
-    <div className="animation-fade-in" style={{ padding: '20px', width: '100%', boxSizing: 'border-box' }}>
+    <div className="animation-fade-in invoice-page-screen" style={{ padding: '20px', width: '100%', boxSizing: 'border-box' }}>
       <style>
         {`
           .horizontal-scroll-container { overflow-x: auto; width: 100%; -webkit-overflow-scrolling: touch; padding-bottom: 10px; }
@@ -599,7 +599,7 @@ export default function InvoiceView() {
           {payMethod === 'Cash' && (<div style={{ color: 'var(--text-muted)', fontStyle: 'italic' }}>No additional details needed for Cash payment.</div>)}
         </div>
 
-        <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '20px', flexDirection: 'column', alignItems: 'flex-end', gap: '12px' }}>
+        <div className="invoice-totals" style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '20px', flexDirection: 'column', alignItems: 'flex-end', gap: '12px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
             <p style={{ color: 'var(--text-muted)', fontWeight: 'bold', textTransform: 'uppercase', margin: 0 }}>Total Amount (৳)</p>
             <p style={{ fontSize: '1.3rem', fontWeight: 700, color: 'var(--text-main)', margin: 0 }}>{subTotal.toFixed(2)}</p>
@@ -638,7 +638,7 @@ export default function InvoiceView() {
           </div>
         </div>
 
-        <div style={{ display: 'flex', gap: '15px', flexWrap: 'wrap' }}>
+        <div className="invoice-action-row" style={{ display: 'flex', gap: '15px', flexWrap: 'wrap' }}>
           <button type="button" className="btn btn-secondary" style={{ flex: 1, padding: '20px', fontSize: '1.2rem', textTransform: 'uppercase', background: '#25D366', color: 'white', borderColor: '#25D366', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }} onClick={sendInvoiceWhatsApp}>
             <MessageCircle size={20}/> Notify Internal Group
           </button>

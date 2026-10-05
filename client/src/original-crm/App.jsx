@@ -12,6 +12,7 @@ import Login from './components/Login'
 import DocsTracker from './components/DocsTracker'
 import AdminSettings from './components/AdminSettings'
 import './assets/main.css'
+import './assets/responsive.css'
 
 import { Menu, Search, X } from 'lucide-react';
 
@@ -20,7 +21,8 @@ export default function App() {
   const [user, setUser] = useState(null)
   const [isCheckingAuth, setIsCheckingAuth] = useState(true)
   
-  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(() => window.innerWidth <= 900)
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false)
+  const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [searchResults, setSearchResults] = useState([])
   const [isSearching, setIsSearching] = useState(false)
@@ -29,6 +31,18 @@ export default function App() {
 
   const [networkStatus, setNetworkStatus] = useState(navigator.onLine ? 'online' : 'offline');
 
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth > 900) setIsMobileSidebarOpen(false);
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  useEffect(() => {
+    if (window.innerWidth <= 900) setIsMobileSidebarOpen(false);
+  }, [activeTab]);
+
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [isSavingProfile, setIsSavingProfile] = useState(false);
   const [profileForm, setProfileForm] = useState({
@@ -36,22 +50,6 @@ export default function App() {
   });
   
   const fileInputRef = useRef(null);
-
-  // Responsive CRM shell: on phone/tablet the sidebar becomes an off-canvas drawer.
-  // Only react when crossing the desktop/mobile breakpoint, so mobile browser UI
-  // resizing does not unexpectedly close a menu the user just opened.
-  const sidebarMobileRef = useRef(window.innerWidth <= 900);
-  useEffect(() => {
-    const handleResponsiveSidebar = () => {
-      const isMobileNow = window.innerWidth <= 900;
-      if (isMobileNow !== sidebarMobileRef.current) {
-        sidebarMobileRef.current = isMobileNow;
-        setIsSidebarCollapsed(isMobileNow);
-      }
-    };
-    window.addEventListener('resize', handleResponsiveSidebar);
-    return () => window.removeEventListener('resize', handleResponsiveSidebar);
-  }, []);
 
   useEffect(() => {
     const handleOnline = () => {
@@ -262,27 +260,31 @@ export default function App() {
         activeTab={activeTab} 
         setActiveTab={setActiveTab} 
         isCollapsed={isSidebarCollapsed}
-        onToggle={() => setIsSidebarCollapsed(prev => !prev)}
-        onNavigate={() => { if (window.innerWidth <= 900) setIsSidebarCollapsed(true); }}
+        onCollapsedChange={setIsSidebarCollapsed}
+        isMobileOpen={isMobileSidebarOpen}
+        onMobileClose={() => setIsMobileSidebarOpen(false)}
         onLogout={handleLogout} 
         isAdmin={isAdmin} 
       />
 
-      <button
-        type="button"
-        aria-label="Close navigation"
-        className={`sidebar-backdrop ${!isSidebarCollapsed ? 'show' : ''}`}
-        onClick={() => setIsSidebarCollapsed(true)}
-      />
+      {isMobileSidebarOpen && (
+        <button
+          type="button"
+          className="mobile-sidebar-backdrop"
+          aria-label="Close navigation menu"
+          onClick={() => setIsMobileSidebarOpen(false)}
+        />
+      )}
       
       <div className="main-layout">
         <div className="top-header">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
-            <button
-              type="button"
-              className="sidebar-menu-toggle"
-              aria-label={isSidebarCollapsed ? 'Open navigation' : 'Close navigation'}
-              onClick={() => setIsSidebarCollapsed(prev => !prev)}
+          <div className="top-header-main" style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+            <button 
+              onClick={() => {
+                if (window.innerWidth <= 900) setIsMobileSidebarOpen(true);
+                else setIsSidebarCollapsed(!isSidebarCollapsed);
+              }}
+              className="crm-menu-trigger"
               style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: '5px', borderRadius: '4px', transition: '0.2s', display: 'flex', alignItems: 'center' }}
             >
               <Menu size={24} />
@@ -347,6 +349,7 @@ export default function App() {
           <div className="header-controls">
             
             <div 
+              className="network-badge"
               style={{
                 display: 'flex', alignItems: 'center', gap: '8px', padding: '6px 14px', borderRadius: '20px', fontSize: '12px', fontWeight: 'bold', transition: 'all 0.3s ease',
                 background: networkStatus === 'online' ? 'rgba(16,185,129,0.1)' : networkStatus === 'offline' ? 'rgba(239,68,68,0.1)' : 'rgba(245,158,11,0.1)',
@@ -405,14 +408,14 @@ export default function App() {
       </div>
 
       {isProfileModalOpen && (
-        <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 99999 }}>
-          <div className="animation-fade-in" style={{ background: 'var(--bg-panel)', width: '100%', maxWidth: '450px', borderRadius: '16px', border: '1px solid var(--border-color)', boxShadow: '0 25px 50px rgba(0,0,0,0.5)', overflow: 'hidden' }}>
+        <div className="crm-modal-backdrop" style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 99999 }}>
+          <div className="animation-fade-in crm-modal-panel profile-modal-panel" style={{ background: 'var(--bg-panel)', width: '100%', maxWidth: '450px', borderRadius: '16px', border: '1px solid var(--border-color)', boxShadow: '0 25px 50px rgba(0,0,0,0.5)', overflow: 'hidden' }}>
             <div style={{ padding: '20px 25px', borderBottom: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <h2 style={{ margin: 0, fontSize: '18px', color: 'var(--text-main)' }}>Profile Settings</h2>
               <button onClick={() => setIsProfileModalOpen(false)} style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', display: 'flex', alignItems: 'center' }}><X size={20}/></button>
             </div>
             
-            <form onSubmit={saveProfile} style={{ padding: '25px' }}>
+            <form className="profile-form" onSubmit={saveProfile} style={{ padding: '25px' }}>
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: '25px' }}>
                 <div style={{ position: 'relative', width: '90px', height: '90px', borderRadius: '50%', cursor: 'pointer', overflow: 'hidden', border: '2px dashed var(--brand-teal)' }} onClick={() => fileInputRef.current.click()} title="Click to upload new photo">
                   <img src={profileForm.photoURL || defaultAvatar} alt="Upload" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
@@ -426,7 +429,7 @@ export default function App() {
                 <input type="text" className="crm-input" required value={profileForm.fullName} onChange={e => setProfileForm({...profileForm, fullName: e.target.value})} />
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px', marginBottom: '15px' }}>
+              <div className="profile-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px', marginBottom: '15px' }}>
                 <div><label style={{ display: 'block', marginBottom: '5px', fontSize: '12px', color: 'var(--text-muted)', fontWeight: 'bold' }}>Phone Number</label><input type="tel" className="crm-input" value={profileForm.phone} onChange={e => setProfileForm({...profileForm, phone: e.target.value})} /></div>
                 <div><label style={{ display: 'block', marginBottom: '5px', fontSize: '12px', color: 'var(--text-muted)', fontWeight: 'bold' }}>Designation</label><input type="text" className="crm-input" value={profileForm.designation} onChange={e => setProfileForm({...profileForm, designation: e.target.value})} /></div>
               </div>

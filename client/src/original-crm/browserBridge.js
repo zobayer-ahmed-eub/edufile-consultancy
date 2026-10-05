@@ -1,17 +1,15 @@
 // Browser compatibility layer for the original Electron CRM.
 // Keeps the original component calls working when the CRM runs at /crm on the website.
 //
-// IMPORTANT:
-// Do not use window.open() for invoice/document printing in the web build.
-// Chrome creates a separate about:blank window/tab when window.open() is used.
-// This version prints HTML inside a hidden same-origin iframe instead.
+// Invoice printing uses a hidden iframe instead of window.open().
+// This prevents Chrome from opening a separate about:blank window.
 
 function wait(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 function safeFilenameTitle(filename) {
-  return String(filename || 'EduFile Document')
+  return String(filename || 'EduFile Invoice')
     .replace(/[<>:"/\\|?*]/g, ' ')
     .trim();
 }
@@ -39,25 +37,19 @@ async function waitForFrameAssets(frameDocument, timeoutMs = 5000) {
     wait(timeoutMs),
   ]);
 
-  // Give the browser one extra render cycle after remote images settle.
   await wait(200);
 }
 
 async function printHtmlDocument(filename, htmlContent) {
-  if (!htmlContent) {
-    return printCurrentPage(filename);
-  }
+  if (!htmlContent) return printCurrentPage(filename);
 
-  // Remove any stale print frame from an earlier print attempt.
-  const existing = document.getElementById('edufile-print-frame');
-  if (existing) existing.remove();
+  const oldFrame = document.getElementById('edufile-invoice-print-frame');
+  if (oldFrame) oldFrame.remove();
 
   const frame = document.createElement('iframe');
-  frame.id = 'edufile-print-frame';
-  frame.setAttribute('title', 'EduFile print document');
+  frame.id = 'edufile-invoice-print-frame';
+  frame.setAttribute('title', 'EduFile invoice print');
 
-  // Keep the frame out of sight, but do NOT use display:none because
-  // Chromium may refuse to print a non-rendered frame.
   Object.assign(frame.style, {
     position: 'fixed',
     right: '0',
@@ -79,7 +71,7 @@ async function printHtmlDocument(filename, htmlContent) {
     frame.remove();
     return {
       status: 'error',
-      message: 'Unable to prepare the document for printing.',
+      message: 'Unable to prepare invoice for printing.',
     };
   }
 
@@ -94,7 +86,6 @@ async function printHtmlDocument(filename, htmlContent) {
 
     await waitForFrameAssets(frameDocument);
 
-    // Make sure fonts/layout have finished before opening native print.
     if (frameDocument.fonts?.ready) {
       try {
         await Promise.race([frameDocument.fonts.ready, wait(1500)]);
@@ -106,8 +97,6 @@ async function printHtmlDocument(filename, htmlContent) {
     frameWindow.focus();
     frameWindow.print();
 
-    // afterprint is not perfectly consistent across browsers,
-    // so use both the event and a fallback timer.
     const cleanup = () => {
       try {
         frame.remove();
@@ -129,7 +118,7 @@ async function printHtmlDocument(filename, htmlContent) {
       frame.remove();
     } catch {}
 
-    console.error('EduFile browser print failed:', error);
+    console.error('EduFile invoice print failed:', error);
 
     return {
       status: 'error',
@@ -143,6 +132,7 @@ async function printCurrentPage(filename) {
 
   try {
     if (filename) document.title = safeFilenameTitle(filename);
+
     window.print();
 
     return {
@@ -155,7 +145,6 @@ async function printCurrentPage(filename) {
       message: error?.message || 'Browser print failed.',
     };
   } finally {
-    // Restore the CRM tab title after the print dialog opens.
     setTimeout(() => {
       try {
         document.title = previousTitle;
@@ -164,21 +153,22 @@ async function printCurrentPage(filename) {
   }
 }
 
-// In the Hostinger/browser version there is no native Electron bridge.
-// Keep the original CRM calls working by exposing the same method name.
+// Browser/Hostinger replacement for the Electron PDF API.
+// InvoiceView still calls saveInvoicePDF(), but on the website this now:
+// 1) saves the Firebase invoice record in InvoiceView;
+// 2) renders invoice HTML in a hidden iframe;
+// 3) opens the native print dialog;
+// 4) NEVER opens about:blank.
 if (!window.electronAPI) {
   window.electronAPI = {
     saveInvoicePDF: async (filename, htmlContent) => {
-      if (htmlContent) {
-        return printHtmlDocument(filename, htmlContent);
-      }
-
+      if (htmlContent) return printHtmlDocument(filename, htmlContent);
       return printCurrentPage(filename);
     },
   };
 }
 
-// WhatsApp is the ONLY place in this bridge where opening a new tab is intended.
+// WhatsApp may intentionally open a separate browser tab.
 window.openEdufileWhatsApp = function (message) {
   const url = `https://wa.me/?text=${encodeURIComponent(message || '')}`;
   window.open(url, '_blank', 'noopener,noreferrer');

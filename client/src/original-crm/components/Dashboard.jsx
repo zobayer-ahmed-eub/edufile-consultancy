@@ -171,7 +171,7 @@ export default function Dashboard({ activeTab, setActiveTab, userProfile, isAdmi
       </div>
 
       {isSheetModalOpen && (
-        <div className="animation-fade-in" style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'var(--bg-deep)', zIndex: 9999, display: 'flex', flexDirection: 'column' }}>
+        <div className="animation-fade-in dashboard-sheet-modal" style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'var(--bg-deep)', zIndex: 9999, display: 'flex', flexDirection: 'column' }}>
           <div style={{ padding: '15px 25px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--bg-panel)', borderBottom: '1px solid var(--border-color)', boxShadow: '0 4px 6px rgba(0,0,0,0.1)' }}>
             <h2 style={{ margin: 0, color: 'var(--brand-teal)', fontSize: '18px', display: 'flex', alignItems: 'center', gap: '10px' }}><FileSpreadsheet size={20}/> Client Document Status Tracker</h2>
             <button onClick={() => setIsSheetModalOpen(false)} style={{ background: '#ef4444', color: 'white', border: 'none', padding: '10px 20px', borderRadius: '8px', cursor: 'pointer', fontWeight: 'bold', fontSize: '14px', transition: '0.2s', boxShadow: '0 2px 4px rgba(239,68,68,0.3)', display: 'flex', alignItems: 'center', gap: '6px' }} onMouseOver={(e) => e.target.style.background = '#dc2626'} onMouseOut={(e) => e.target.style.background = '#ef4444'}>

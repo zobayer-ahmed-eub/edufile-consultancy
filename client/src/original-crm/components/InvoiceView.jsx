@@ -650,8 +650,8 @@ export default function InvoiceView() {
 
       {/* History Modal */}
       {isHistoryModalOpen && (
-        <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 99999 }}>
-          <div className="animation-fade-in" style={{ background: 'var(--bg-panel)', width: '100%', maxWidth: '600px', borderRadius: '16px', border: '1px solid var(--border-color)', boxShadow: '0 25px 50px rgba(0,0,0,0.5)', overflow: 'hidden', display: 'flex', flexDirection: 'column', maxHeight: '80vh' }}>
+        <div className="crm-modal-backdrop" style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 99999 }}>
+          <div className="animation-fade-in crm-modal-panel invoice-history-modal" style={{ background: 'var(--bg-panel)', width: '100%', maxWidth: '600px', borderRadius: '16px', border: '1px solid var(--border-color)', boxShadow: '0 25px 50px rgba(0,0,0,0.5)', overflow: 'hidden', display: 'flex', flexDirection: 'column', maxHeight: '80vh' }}>
             <div style={{ padding: '20px 25px', borderBottom: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <h2 style={{ margin: 0, fontSize: '18px', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}><Archive size={18}/> Invoice Ledger History</h2>
               <button onClick={() => setIsHistoryModalOpen(false)} style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', fontSize: '20px', cursor: 'pointer' }}>×</button>
@@ -664,7 +664,7 @@ export default function InvoiceView() {
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                   {invoiceHistory.map(inv => (
-                    <div key={inv.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '15px', background: 'var(--bg-deep)', borderRadius: '8px', border: '1px solid var(--border-color)' }}>
+                    <div key={inv.id} className="invoice-history-item" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '15px', background: 'var(--bg-deep)', borderRadius: '8px', border: '1px solid var(--border-color)' }}>
                       <div>
                         <div style={{ fontWeight: 'bold', color: 'var(--brand-teal)', fontSize: '14px', marginBottom: '4px' }}>{inv.invoiceNumber}</div>
                         <div style={{ color: 'var(--text-main)', fontSize: '15px', fontWeight: 'bold' }}>{inv.clientName}</div>

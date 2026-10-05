@@ -81,47 +81,47 @@ export default function Sidebar({
       )}
 
       <div className="menu-container">
-        <div className={`menu-item ${activeTab === 'dashboard' ? 'active' : ''}`} onClick={() => chooseTab('dashboard')} title="Dashboard">
+        <button type="button" className={`menu-item ${activeTab === 'dashboard' ? 'active' : ''}`} onClick={() => chooseTab('dashboard')} title="Dashboard">
           <LayoutDashboard size={20} style={iconStyle} />
           {showLabels && <span className="menu-text">Dashboard</span>}
-        </div>
+        </button>
 
-        <div className={`menu-item ${activeTab === 'crm' ? 'active' : ''}`} onClick={() => chooseTab('crm')} title="Smart CRM">
+        <button type="button" className={`menu-item ${activeTab === 'crm' ? 'active' : ''}`} onClick={() => chooseTab('crm')} title="Smart CRM">
           <Users size={20} style={iconStyle} />
           {showLabels && <span className="menu-text">Smart CRM</span>}
-        </div>
+        </button>
 
-        <div id="nav-invoice" className={`menu-item ${activeTab === 'invoice' ? 'active' : ''}`} onClick={() => chooseTab('invoice')} title="Invoice Generator">
+        <button type="button" id="nav-invoice" className={`menu-item ${activeTab === 'invoice' ? 'active' : ''}`} onClick={() => chooseTab('invoice')} title="Invoice Generator">
           <FileText size={20} style={iconStyle} />
           {showLabels && <span className="menu-text">Invoice Gen</span>}
-        </div>
+        </button>
 
-        <div className={`menu-item ${activeTab === 'checklist' ? 'active' : ''}`} onClick={() => chooseTab('checklist')} title="Document Checklist">
+        <button type="button" className={`menu-item ${activeTab === 'checklist' ? 'active' : ''}`} onClick={() => chooseTab('checklist')} title="Document Checklist">
           <CheckSquare size={20} style={iconStyle} />
           {showLabels && <span className="menu-text">Doc Checklist</span>}
-        </div>
+        </button>
 
-        <div className={`menu-item ${activeTab === 'docs' ? 'active' : ''}`} onClick={() => chooseTab('docs')} title="Docs Tracker">
+        <button type="button" className={`menu-item ${activeTab === 'docs' ? 'active' : ''}`} onClick={() => chooseTab('docs')} title="Docs Tracker">
           <FolderOpen size={20} style={iconStyle} />
           {showLabels && <span className="menu-text">Docs Tracker</span>}
-        </div>
+        </button>
 
-        <div className="menu-item" onClick={() => { window.location.href = '/'; }} title="Open Website">
+        <button type="button" className="menu-item" onClick={() => { window.location.assign('/'); }} title="Open Website">
           <Globe2 size={20} style={iconStyle} />
           {showLabels && <span className="menu-text">Public Website</span>}
-        </div>
+        </button>
 
         {isAdmin && (
-          <div className={`menu-item ${activeTab === 'settings' ? 'active' : ''}`} onClick={() => chooseTab('settings')} title="Admin Settings">
+          <button type="button" className={`menu-item ${activeTab === 'settings' ? 'active' : ''}`} onClick={() => chooseTab('settings')} title="Admin Settings">
             <Settings size={20} style={iconStyle} />
             {showLabels && <span className="menu-text">Admin Settings</span>}
-          </div>
+          </button>
         )}
 
-        <div className="menu-item logout-btn" onClick={handleSecureLogout} title="Secure Logout">
+        <button type="button" className="menu-item logout-btn" onClick={handleSecureLogout} title="Secure Logout">
           <LogOut size={20} style={iconStyle} />
           {showLabels && <span className="menu-text">Secure Logout</span>}
-        </div>
+        </button>
       </div>
     </aside>
   );

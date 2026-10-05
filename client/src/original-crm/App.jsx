@@ -14,7 +14,7 @@ import AdminSettings from './components/AdminSettings'
 import './assets/main.css'
 import './assets/responsive.css'
 
-import { Menu, Search, X, LayoutDashboard, Users, Receipt, CheckSquare, FolderOpen } from 'lucide-react';
+import { Menu, Search, X } from 'lucide-react';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('dashboard')
@@ -30,6 +30,10 @@ export default function App() {
   const searchTimeoutRef = useRef(null); 
 
   const [networkStatus, setNetworkStatus] = useState(navigator.onLine ? 'online' : 'offline');
+
+  useEffect(() => () => {
+    if (searchTimeoutRef.current) clearTimeout(searchTimeoutRef.current);
+  }, []);
 
   useEffect(() => {
     const handleResize = () => {
@@ -199,18 +203,20 @@ export default function App() {
   }
 
   const handleSearchResultClick = (clientData, targetTab) => {
-    setSearchQuery(''); setSearchResults([]); setActiveTab(targetTab);
-    
-    const payload = targetTab === 'crm' ? clientData.id : clientData.name;
+    setSearchQuery('');
+    setSearchResults([]);
+    setActiveTab(targetTab);
 
-    const originalRemove = localStorage.removeItem;
-    localStorage.removeItem = function(key) { if (key === 'autoLoadClient') return; originalRemove.call(localStorage, key); };
-    
+    const payload = targetTab === 'crm' ? clientData.id : clientData.name;
     localStorage.setItem('autoLoadClient', payload);
-    window.dispatchEvent(new Event('client-search-triggered'));
-    
-    localStorage.removeItem = originalRemove; 
-    localStorage.removeItem('autoLoadClient');
+
+    // Components stay mounted while tabs change, so dispatch on the next frame
+    // after the target view becomes active. Keep the payload briefly for any
+    // async listener, then clean it up without monkey-patching Storage APIs.
+    window.requestAnimationFrame(() => {
+      window.dispatchEvent(new Event('client-search-triggered'));
+      window.setTimeout(() => localStorage.removeItem('autoLoadClient'), 1200);
+    });
   }
 
   const handlePhotoUpload = (e) => {
@@ -283,7 +289,6 @@ export default function App() {
         activeTab={activeTab} 
         setActiveTab={setActiveTab} 
         isCollapsed={isSidebarCollapsed}
-        onCollapsedChange={setIsSidebarCollapsed}
         isMobileOpen={isMobileSidebarOpen}
         onMobileClose={() => setIsMobileSidebarOpen(false)}
         onLogout={handleLogout} 
@@ -295,6 +300,7 @@ export default function App() {
           type="button"
           className="mobile-sidebar-backdrop"
           aria-label="Close navigation menu"
+          aria-hidden="true"
           onClick={() => setIsMobileSidebarOpen(false)}
         />
       )}
@@ -345,6 +351,7 @@ export default function App() {
                         onMouseOut={(e) => e.currentTarget.style.background = 'transparent'}
                       >
                         <div 
+                          className="search-result-main"
                           style={{ flex: 1, cursor: 'pointer' }}
                           onClick={() => handleSearchResultClick(item, item.inCrm ? 'crm' : 'checklist')}
                         >
@@ -355,7 +362,7 @@ export default function App() {
                           <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{item.phone}</div>
                         </div>
                         
-                        <div style={{ display: 'flex', gap: '8px' }}>
+                        <div className="search-result-actions" style={{ display: 'flex', gap: '8px' }}>
                           {item.inCrm && (
                             <>
                               <button onClick={(e) => { e.stopPropagation(); handleSearchResultClick(item, 'crm'); }} style={{ fontSize: '11px', padding: '6px 12px', background: 'rgba(20,184,166,0.1)', color: 'var(--brand-teal)', border: '1px solid var(--brand-teal)', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold' }} title="Open in Smart CRM">CRM</button>
@@ -413,25 +420,25 @@ export default function App() {
         </div>
 
         <div className="main-content">
-          <div style={{ display: activeTab === 'dashboard' ? 'block' : 'none', height: '100%' }}>
+          <div className={`app-view ${activeTab === 'dashboard' ? 'active-view' : ''}`} aria-hidden={activeTab !== 'dashboard'}>
             <Dashboard activeTab={activeTab} setActiveTab={setActiveTab} userProfile={profileForm} isAdmin={isAdmin} />
           </div>
-          <div style={{ display: activeTab === 'crm' ? 'block' : 'none', height: '100%' }}>
+          <div className={`app-view ${activeTab === 'crm' ? 'active-view' : ''}`} aria-hidden={activeTab !== 'crm'}>
             <CrmView />
           </div>
           
           {/* 💡 CRITICAL FIX FOR PDF EXPORT: Changed height to auto and minHeight to 100% */}
-          <div style={{ display: activeTab === 'invoice' ? 'block' : 'none', height: 'auto', minHeight: '100%' }}>
+          <div className={`app-view ${activeTab === 'invoice' ? 'active-view' : ''}`} aria-hidden={activeTab !== 'invoice'}>
             <InvoiceView />
           </div>
           
-          <div style={{ display: activeTab === 'checklist' ? 'block' : 'none', height: '100%' }}>
+          <div className={`app-view ${activeTab === 'checklist' ? 'active-view' : ''}`} aria-hidden={activeTab !== 'checklist'}>
             <Checklist />
           </div>
-          <div style={{ display: activeTab === 'docs' ? 'block' : 'none', height: '100%' }}>
+          <div className={`app-view ${activeTab === 'docs' ? 'active-view' : ''}`} aria-hidden={activeTab !== 'docs'}>
             <DocsTracker />
           </div>
-          <div style={{ display: activeTab === 'settings' ? 'block' : 'none', height: '100%' }}>
+          <div className={`app-view ${activeTab === 'settings' ? 'active-view' : ''}`} aria-hidden={activeTab !== 'settings'}>
             <AdminSettings isAdmin={isAdmin} />
           </div>
         </div>
@@ -474,7 +481,7 @@ export default function App() {
                 <input type="text" className="crm-input" disabled value={isAdmin ? '🛡️ Administrator' : '👤 Standard Handler'} style={{ background: 'rgba(255,255,255,0.02)', color: 'var(--text-muted)', fontWeight: 'bold' }} />
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+              <div className="modal-actions" style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
                 <button type="button" className="btn btn-secondary" onClick={() => setIsProfileModalOpen(false)}>Cancel</button>
                 <button type="submit" className="btn" disabled={isSavingProfile} style={{ background: '#10b981', borderColor: '#10b981' }}>{isSavingProfile ? 'Saving...' : 'Save Profile'}</button>
               </div>

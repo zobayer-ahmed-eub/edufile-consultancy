@@ -370,7 +370,7 @@ export default function Checklist() {
               <span style={{ fontSize: '14px', color: 'var(--text-muted)', marginLeft: '10px' }}>({intakeMonth})</span>
             </h3>
             
-            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '15px', marginBottom: '20px' }}>
+            <div className="checklist-partnership-row" style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '15px', marginBottom: '20px' }}>
               <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', color: 'var(--text-main)', fontSize: '14px', fontWeight: 'bold' }}>
                 <input type="checkbox" checked={isPartnership} onChange={(e) => setIsPartnership(e.target.checked)} style={{ width: '18px', height: '18px', cursor: 'pointer' }} />
                 <Handshake size={18} color="var(--brand-teal)"/> Client has a Partnership Business

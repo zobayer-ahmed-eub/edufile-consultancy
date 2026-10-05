@@ -477,8 +477,7 @@ export default function CrmView() {
     localStorage.setItem('pendingInvoice', JSON.stringify({ clientName: clientName.trim(), deadline: deliveryDeadline, services: selectedServices, negotiatedPrice, advancePaid }));
     window.dispatchEvent(new Event('invoice-data-pushed'));
     window.dispatchEvent(new CustomEvent('switch-tab', { detail: 'invoice' }));
-    showNotify("Data successfully pushed! Redirecting...", "success");
-    setTimeout(() => { const invTabButton = document.getElementById('nav-invoice') || document.querySelector('[href="#invoice"]'); if (invTabButton) invTabButton.click(); else window.location.hash = 'invoice'; }, 500);
+    showNotify("Data successfully pushed to Invoice Generator.", "success");
   };
 
   const handleExportPDF = async () => {
@@ -533,7 +532,7 @@ export default function CrmView() {
 
       <div className="no-print">
         <div className="crm-page-header" style={{ marginBottom: '30px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+          <div className="crm-page-heading" style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
             <div>
               <h1 style={{ margin: 0, color: 'var(--brand-teal)', display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <Users size={28} /> Smart CRM
@@ -584,7 +583,7 @@ export default function CrmView() {
           </div>
           <div className="crm-group">
             <label>Client Full Name</label>
-            <div style={{ display: 'flex', gap: '10px' }}>
+            <div className="crm-find-row" style={{ display: 'flex', gap: '10px' }}>
               <input type="text" className="crm-input" placeholder="Search by Name, Phone or ID (EFC-...)" value={clientName} onChange={e => setClientName(e.target.value)} required />
               <button type="button" className="btn" onClick={() => loadClient()} disabled={isLoading} style={{ minWidth: '100px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}><Search size={16}/> Find</button>
             </div>
@@ -673,7 +672,7 @@ export default function CrmView() {
           </div>
         </div>
 
-        <div style={{ display: 'flex', gap: '15px', marginTop: '20px', flexWrap: 'wrap' }}>
+        <div className="crm-primary-actions" style={{ display: 'flex', gap: '15px', marginTop: '20px', flexWrap: 'wrap' }}>
           <button className="btn btn-secondary" style={{ flex: 1, minWidth: '200px', padding: '18px', fontSize: '1.1rem', textTransform: 'uppercase', background: '#3b82f6', color: 'white', borderColor: '#3b82f6', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }} onClick={pushToInvoice}><Receipt size={20}/> Push to Invoice</button>
           <button type="button" className="btn btn-secondary" style={{ flex: 1, minWidth: '200px', padding: '18px', fontSize: '1.1rem', textTransform: 'uppercase', background: '#22c55e', color: 'white', borderColor: '#22c55e', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }} onClick={openWaModal}><MessageCircle size={20}/> Notify Internal Group</button>
           <button className="btn" id="crmSubmitBtn" style={{ flex: 2, minWidth: '250px', padding: '18px', fontSize: '1.1rem', textTransform: 'uppercase', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }} onClick={saveClient} disabled={isLoading}><Send size={20}/> Deploy to Database</button>
@@ -681,8 +680,8 @@ export default function CrmView() {
 
         {/* 💡 Smart WhatsApp Message Center Modal (No Phone Input) */}
         {waModal.isOpen && (
-          <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999 }}>
-            <div className="animation-fade-in" style={{ background: 'var(--bg-panel)', width: '100%', maxWidth: '450px', borderRadius: '16px', border: '1px solid var(--border-color)', boxShadow: '0 25px 50px rgba(0,0,0,0.5)', overflow: 'hidden' }}>
+          <div className="crm-modal-backdrop" style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999 }}>
+            <div className="animation-fade-in crm-modal-panel" style={{ background: 'var(--bg-panel)', width: '100%', maxWidth: '450px', borderRadius: '16px', border: '1px solid var(--border-color)', boxShadow: '0 25px 50px rgba(0,0,0,0.5)', overflow: 'hidden' }}>
               <div style={{ padding: '20px', borderBottom: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <h2 style={{ margin: 0, fontSize: '16px', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}><MessageCircle size={18}/> Send WhatsApp Message</h2>
                 <button type="button" onClick={() => setWaModal({ isOpen: false, message: '', template: 'status' })} style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}><X size={20}/></button>
@@ -714,7 +713,7 @@ export default function CrmView() {
                 </div>
               </div>
 
-              <div style={{ padding: '20px', borderTop: '1px solid var(--border-color)', display: 'flex', justifyContent: 'flex-end', gap: '10px', background: 'var(--bg-panel)' }}>
+              <div className="modal-actions" style={{ padding: '20px', borderTop: '1px solid var(--border-color)', display: 'flex', justifyContent: 'flex-end', gap: '10px', background: 'var(--bg-panel)' }}>
                 <button type="button" className="btn btn-secondary" onClick={() => setWaModal({ isOpen: false, message: '', template: 'status' })}>Cancel</button>
                 <button type="button" className="btn" style={{ background: '#25D366', borderColor: '#25D366', display: 'flex', alignItems: 'center', gap: '6px' }} onClick={sendWhatsAppReal}>
                   <Send size={16}/> Select Group & Send
@@ -725,8 +724,8 @@ export default function CrmView() {
         )}
 
         {isPaymentModalOpen && (
-          <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999 }}>
-            <div className="animation-fade-in" style={{ background: 'var(--bg-panel)', width: '100%', maxWidth: '420px', borderRadius: '16px', border: '1px solid var(--border-color)', boxShadow: '0 25px 50px rgba(0,0,0,0.5)', overflow: 'hidden' }}>
+          <div className="crm-modal-backdrop" style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999 }}>
+            <div className="animation-fade-in crm-modal-panel" style={{ background: 'var(--bg-panel)', width: '100%', maxWidth: '420px', borderRadius: '16px', border: '1px solid var(--border-color)', boxShadow: '0 25px 50px rgba(0,0,0,0.5)', overflow: 'hidden' }}>
               <div style={{ padding: '20px', borderBottom: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <h2 style={{ margin: 0, fontSize: '16px', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}><CreditCard size={18}/> Transaction Ledger</h2>
                 <button type="button" onClick={() => setIsPaymentModalOpen(false)} style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}><X size={20}/></button>
@@ -739,7 +738,7 @@ export default function CrmView() {
                   <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: 'var(--brand-teal)', marginBottom: '10px', fontWeight: 'bold' }}><Plus size={16}/> Receive New Payment (৳)</label>
                   <input type="number" className="crm-input" style={{ borderColor: 'var(--brand-teal)', color: 'var(--text-main)', fontSize: '16px', fontWeight: 'bold', marginBottom: '10px' }} value={paymentData.duePayment === 0 ? '' : paymentData.duePayment} onChange={(e) => handlePaymentInputChange('duePayment', e.target.value)} placeholder="Enter amount being paid now..." />
                   {Number(paymentData.duePayment) > 0 && (
-                    <div className="animation-fade-in" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginTop: '10px' }}>
+                    <div className="animation-fade-in modal-grid-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginTop: '10px' }}>
                       <div><label style={{ display: 'block', fontSize: '11px', color: 'var(--text-muted)', marginBottom: '4px' }}>Method</label><select className="crm-input" style={{ fontSize: '12px', padding: '8px' }} value={paymentData.paymentMethod} onChange={(e) => handlePaymentInputChange('paymentMethod', e.target.value)}><option>Cash</option><option>Bank</option><option>Mobile Banking</option></select></div>
                       <div><label style={{ display: 'block', fontSize: '11px', color: 'var(--text-muted)', marginBottom: '4px' }}>Reference (Opt)</label><input type="text" className="crm-input" style={{ fontSize: '12px', padding: '8px' }} placeholder="e.g. Bkash TrxID" value={paymentData.paymentReference} onChange={(e) => handlePaymentInputChange('paymentReference', e.target.value)} /></div>
                     </div>
@@ -756,7 +755,7 @@ export default function CrmView() {
                   <div style={{ fontSize: '24px', fontWeight: 'bold', color: paymentData.netDue > 0 ? '#ef4444' : '#10b981' }}>{paymentData.netDue} ৳</div>
                 </div>
               </div>
-              <div style={{ padding: '20px', borderTop: '1px solid var(--border-color)', display: 'flex', justifyContent: 'flex-end', gap: '10px', background: 'var(--bg-panel)' }}>
+              <div className="modal-actions" style={{ padding: '20px', borderTop: '1px solid var(--border-color)', display: 'flex', justifyContent: 'flex-end', gap: '10px', background: 'var(--bg-panel)' }}>
                 <button type="button" className="btn btn-secondary" onClick={() => setIsPaymentModalOpen(false)}>Cancel</button>
                 <button type="button" className="btn" style={{ background: '#10b981', borderColor: '#10b981' }} onClick={handlePaymentSave} disabled={isPaymentSaving}>{isPaymentSaving ? 'Saving...' : 'Save & Sync'}</button>
               </div>

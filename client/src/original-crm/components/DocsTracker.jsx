@@ -370,8 +370,8 @@ export default function DocsTracker() {
       )}
 
       <div className="docs-header-wrap">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
-          <div style={{ background: 'rgba(20,184,166,0.1)', color: 'var(--brand-teal)', padding: '15px', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div className="docs-header-main" style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
+          <div className="docs-header-icon" style={{ background: 'rgba(20,184,166,0.1)', color: 'var(--brand-teal)', padding: '15px', borderRadius: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <FolderOpen size={28} />
           </div>
           <div>
@@ -389,31 +389,31 @@ export default function DocsTracker() {
           </div>
         </div>
         
-        <div style={{ display: 'flex', gap: '15px', alignItems: 'center', flexWrap: 'wrap', flex: '1 1 300px', justifyContent: 'flex-end' }}>
+        <div className="docs-header-actions" style={{ display: 'flex', gap: '15px', alignItems: 'center', flexWrap: 'wrap', flex: '1 1 300px', justifyContent: 'flex-end' }}>
           <input type="month" className="crm-input" value={monthFilter} onChange={(e) => setMonthFilter(e.target.value)} style={{ fontWeight: 'bold', color: 'var(--brand-teal)', borderColor: 'var(--brand-teal)' }} />
           <button className="btn btn-secondary" style={{ display: 'flex', alignItems: 'center', gap: '6px' }} onClick={handleExportCSV}><Download size={18}/> Export CSV</button>
           <button className="btn" style={{ display: 'flex', alignItems: 'center', gap: '6px' }} onClick={() => openModal()}><Plus size={18}/> Add Applicant</button>
         </div>
       </div>
 
-      <div className="horizontal-scroll-container" style={{ marginBottom: '20px' }}>
-        <div style={{ display: 'flex', gap: '20px', minWidth: 'max-content' }}>
-          <div style={{ width: '280px', background: 'var(--bg-panel)', padding: '20px', borderRadius: '12px', border: '1px solid var(--border-color)' }}>
+      <div className="horizontal-scroll-container docs-stats-scroller" style={{ marginBottom: '20px' }}>
+        <div className="docs-stats-grid" style={{ display: 'flex', gap: '20px', minWidth: 'max-content' }}>
+          <div className="docs-stat-card" style={{ width: '280px', background: 'var(--bg-panel)', padding: '20px', borderRadius: '12px', border: '1px solid var(--border-color)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-muted)', fontSize: '12px', fontWeight: 'bold' }}>TOTAL MONTHLY CASES <Users size={16}/></div>
             <div style={{ fontSize: '32px', fontWeight: 'bold', margin: '10px 0', color: 'var(--text-main)' }}>{totalCases}</div>
             <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>{monthFilter}</div>
           </div>
-          <div style={{ width: '280px', background: 'var(--bg-panel)', padding: '20px', borderRadius: '12px', border: '1px solid rgba(245,158,11,0.3)' }}>
+          <div className="docs-stat-card" style={{ width: '280px', background: 'var(--bg-panel)', padding: '20px', borderRadius: '12px', border: '1px solid rgba(245,158,11,0.3)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-muted)', fontSize: '12px', fontWeight: 'bold' }}>COLLECTION BOTTLENECK <Timer size={16}/></div>
             <div style={{ fontSize: '32px', fontWeight: 'bold', margin: '10px 0', color: '#f59e0b' }}>{collectionBottleneck}</div>
             <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Awaiting client documents</div>
           </div>
-          <div style={{ width: '280px', background: 'var(--bg-panel)', padding: '20px', borderRadius: '12px', border: '1px solid rgba(16,185,129,0.3)' }}>
+          <div className="docs-stat-card" style={{ width: '280px', background: 'var(--bg-panel)', padding: '20px', borderRadius: '12px', border: '1px solid rgba(16,185,129,0.3)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-muted)', fontSize: '12px', fontWeight: 'bold' }}>IN PROCESSING <FileSpreadsheet size={16}/></div>
             <div style={{ fontSize: '32px', fontWeight: 'bold', margin: '10px 0', color: '#10b981' }}>{readyForSubmission}</div>
             <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Currently processing</div>
           </div>
-          <div style={{ width: '280px', background: 'var(--bg-panel)', padding: '20px', borderRadius: '12px', border: '1px solid var(--border-color)' }}>
+          <div className="docs-stat-card" style={{ width: '280px', background: 'var(--bg-panel)', padding: '20px', borderRadius: '12px', border: '1px solid var(--border-color)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-muted)', fontSize: '12px', fontWeight: 'bold' }}>PAYMENT CLEARANCE <CreditCard size={16}/></div>
             <div style={{ fontSize: '32px', fontWeight: 'bold', margin: '10px 0', color: 'var(--text-main)' }}>{fullyPaidCount} <span style={{ fontSize: '14px', color: 'var(--text-muted)', fontWeight: 'normal' }}>/ {totalCases}</span></div>
             <div style={{ fontSize: '12px', color: 'var(--brand-teal)', fontWeight: 'bold' }}>Fully Paid Profiles</div>
@@ -745,8 +745,8 @@ export default function DocsTracker() {
 
       {/* 💡 Smart WhatsApp Message Center Modal (No Phone Input) */}
       {waModal.isOpen && (
-        <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999 }}>
-          <div className="animation-fade-in" style={{ background: 'var(--bg-panel)', width: '100%', maxWidth: '450px', borderRadius: '16px', border: '1px solid var(--border-color)', boxShadow: '0 25px 50px rgba(0,0,0,0.5)', overflow: 'hidden' }}>
+        <div className="crm-modal-backdrop" style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999 }}>
+          <div className="animation-fade-in crm-modal-panel" style={{ background: 'var(--bg-panel)', width: '100%', maxWidth: '450px', borderRadius: '16px', border: '1px solid var(--border-color)', boxShadow: '0 25px 50px rgba(0,0,0,0.5)', overflow: 'hidden' }}>
             <div style={{ padding: '20px', borderBottom: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <h2 style={{ margin: 0, fontSize: '16px', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}><MessageCircle size={18}/> Send WhatsApp Message</h2>
               <button type="button" onClick={() => setWaModal({ isOpen: false, client: null, message: '', template: 'status' })} style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}><X size={20}/></button>
@@ -790,8 +790,8 @@ export default function DocsTracker() {
 
       {/* Custom React Confirmation Modal */}
       {confirmDialog.isOpen && (
-        <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'rgba(0,0,0,0.8)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 99999 }}>
-          <div className="animation-fade-in" style={{ background: 'var(--bg-panel)', width: '100%', maxWidth: '400px', borderRadius: '16px', border: `1px solid ${confirmDialog.type === 'delete' ? '#ef4444' : 'var(--brand-teal)'}`, boxShadow: '0 25px 50px rgba(0,0,0,0.5)', overflow: 'hidden', textAlign: 'center', padding: '30px' }}>
+        <div className="crm-modal-backdrop" style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'rgba(0,0,0,0.8)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 99999 }}>
+          <div className="animation-fade-in crm-modal-panel" style={{ background: 'var(--bg-panel)', width: '100%', maxWidth: '400px', borderRadius: '16px', border: `1px solid ${confirmDialog.type === 'delete' ? '#ef4444' : 'var(--brand-teal)'}`, boxShadow: '0 25px 50px rgba(0,0,0,0.5)', overflow: 'hidden', textAlign: 'center', padding: '30px' }}>
             <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '20px', color: confirmDialog.type === 'delete' ? '#ef4444' : 'var(--brand-teal)' }}>
               {confirmDialog.type === 'delete' ? <AlertTriangle size={48}/> : <Archive size={48}/>}
             </div>
@@ -811,8 +811,8 @@ export default function DocsTracker() {
 
       {/* Add/Edit Modal */}
       {isModalOpen && (
-        <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999 }}>
-          <div className="animation-fade-in" style={{ background: 'var(--bg-panel)', width: '100%', maxWidth: '500px', borderRadius: '16px', border: '1px solid var(--border-color)', boxShadow: '0 25px 50px rgba(0,0,0,0.5)', overflow: 'hidden', display: 'flex', flexDirection: 'column', maxHeight: '90vh' }}>
+        <div className="crm-modal-backdrop" style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999 }}>
+          <div className="animation-fade-in crm-modal-panel" style={{ background: 'var(--bg-panel)', width: '100%', maxWidth: '500px', borderRadius: '16px', border: '1px solid var(--border-color)', boxShadow: '0 25px 50px rgba(0,0,0,0.5)', overflow: 'hidden', display: 'flex', flexDirection: 'column', maxHeight: '90vh' }}>
             <div style={{ padding: '20px 25px', borderBottom: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <h2 style={{ margin: 0, fontSize: '18px', color: 'var(--text-main)' }}>{editingClient ? 'Edit Client Application' : 'Add New Applicant'}</h2>
               <button onClick={() => setIsModalOpen(false)} style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}><X size={20}/></button>
@@ -822,7 +822,7 @@ export default function DocsTracker() {
                 <label style={{ display: 'block', marginBottom: '8px', fontSize: '13px', color: 'var(--text-muted)', fontWeight: 'bold' }}>Applicant Name *</label>
                 <input type="text" className="crm-input" required value={formData.clientName} onChange={e => setFormData({...formData, clientName: e.target.value})} placeholder="e.g. Shahara" disabled={!!editingClient && !isAdmin} />
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px', marginBottom: '20px' }}>
+              <div className="modal-grid-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px', marginBottom: '20px' }}>
                 <div><label style={{ display: 'block', marginBottom: '8px', fontSize: '13px', color: 'var(--text-muted)', fontWeight: 'bold' }}>Deadline Date</label><input type="date" className="crm-input" value={formData.deliveryDeadline} onChange={e => setFormData({...formData, deliveryDeadline: e.target.value})} /></div>
                 <div><label style={{ display: 'block', marginBottom: '8px', fontSize: '13px', color: 'var(--text-muted)', fontWeight: 'bold' }}>Case Handler</label><select className="crm-input" value={formData.caseHandler} onChange={e => setFormData({...formData, caseHandler: e.target.value})}>{HANDLERS.map(h => <option key={h} value={h}>{h}</option>)}</select></div>
               </div>
@@ -857,8 +857,8 @@ export default function DocsTracker() {
 
       {/* Payment Modal */}
       {isPaymentModalOpen && (
-        <div style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999 }}>
-          <div className="animation-fade-in" style={{ background: 'var(--bg-panel)', width: '100%', maxWidth: '420px', borderRadius: '16px', border: '1px solid var(--border-color)', boxShadow: '0 25px 50px rgba(0,0,0,0.5)', overflow: 'hidden' }}>
+        <div className="crm-modal-backdrop" style={{ position: 'fixed', top: 0, left: 0, width: '100vw', height: '100vh', background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(4px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 9999 }}>
+          <div className="animation-fade-in crm-modal-panel" style={{ background: 'var(--bg-panel)', width: '100%', maxWidth: '420px', borderRadius: '16px', border: '1px solid var(--border-color)', boxShadow: '0 25px 50px rgba(0,0,0,0.5)', overflow: 'hidden' }}>
             <div style={{ padding: '20px', borderBottom: '1px solid var(--border-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <h2 style={{ margin: 0, fontSize: '16px', color: 'var(--text-main)', display: 'flex', alignItems: 'center', gap: '8px' }}><CreditCard size={18}/> Transaction Ledger</h2>
               <button type="button" onClick={() => setIsPaymentModalOpen(false)} style={{ background: 'transparent', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }}><X size={20}/></button>
@@ -872,7 +872,7 @@ export default function DocsTracker() {
                 <label style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', color: 'var(--brand-teal)', marginBottom: '10px', fontWeight: 'bold' }}><Plus size={16}/> Receive New Payment (৳)</label>
                 <input type="number" className="crm-input" style={{ borderColor: 'var(--brand-teal)', color: 'var(--text-main)', fontSize: '16px', fontWeight: 'bold', marginBottom: '10px' }} value={paymentData.duePayment === 0 ? '' : paymentData.duePayment} onChange={(e) => handlePaymentInputChange('duePayment', e.target.value)} placeholder="Enter amount being paid now..." />
                 {Number(paymentData.duePayment) > 0 && (
-                  <div className="animation-fade-in" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginTop: '10px' }}>
+                  <div className="animation-fade-in modal-grid-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginTop: '10px' }}>
                     <div><label style={{ display: 'block', fontSize: '11px', color: 'var(--text-muted)', marginBottom: '4px' }}>Method</label><select className="crm-input" style={{ fontSize: '12px', padding: '8px' }} value={paymentData.paymentMethod} onChange={(e) => handlePaymentInputChange('paymentMethod', e.target.value)}><option>Cash</option><option>Bank</option><option>Mobile Banking</option></select></div>
                     <div><label style={{ display: 'block', fontSize: '11px', color: 'var(--text-muted)', marginBottom: '4px' }}>Reference (Opt)</label><input type="text" className="crm-input" style={{ fontSize: '12px', padding: '8px' }} placeholder="e.g. Bkash TrxID" value={paymentData.paymentReference} onChange={(e) => handlePaymentInputChange('paymentReference', e.target.value)} /></div>
                   </div>

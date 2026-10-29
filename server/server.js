@@ -56,6 +56,7 @@ app.use(cors({origin(origin,cb){
 },credentials:true}))
 app.use(express.json({limit:'10mb'}))
 app.use('/api/public/leads',rateLimit({windowMs:15*60*1000,max:20,standardHeaders:true,legacyHeaders:false}))
+app.use('/api/public/reviews',rateLimit({windowMs:60*60*1000,max:6,standardHeaders:true,legacyHeaders:false,message:{message:'Too many review submissions. Please try again later.'}}))
 app.use('/api/auth/login',rateLimit({windowMs:15*60*1000,max:25,standardHeaders:true,legacyHeaders:false}))
 
 const pool=mysql.createPool({
@@ -125,7 +126,6 @@ async function initDb(){
    ['resource','Scholarship Planning for 2026','scholarship-planning-2026','Scholarship guide','How to shortlist scholarships and prepare academic and supporting documents before application deadlines.',null,null,3,1],
    ['university','Partner Institutions','partner-institutions','Add your partner institutions from Admin','Use this section to publish universities, colleges and institutions represented by Edufile Consultancy.',null,null,1,0],
    ['team','Edufile Team','edufile-team','Add counsellors and staff from Admin','Create individual team profiles with role, bio and photo using the dynamic content manager.',null,null,1,0],
-   ['testimonial','Student Success Story','student-success-story','Add verified student feedback from Admin','Publish genuine student testimonials here when permission has been obtained.',null,null,1,0],
    ['faq','How do I start?','how-do-i-start','Book a consultation','Contact Edufile with your academic profile, English result (if available), preferred destination and study goals.',null,null,1,1],
    ['gallery','Edufile Gallery','edufile-gallery','Add office, event and student images from Admin','Upload or link images and publish them to the gallery.',null,null,1,0]
   ]
@@ -145,7 +145,7 @@ app.get('/robots.txt',(req,res)=>{
  res.type('text/plain').send(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /crm\nSitemap: ${SITE_URL}/sitemap.xml\n`)
 })
 app.get('/sitemap.xml',async(req,res,next)=>{try{
- const staticPaths=['/','/services','/destinations','/packages','/resources','/universities','/team','/gallery','/faq','/testimonials','/about','/contact']
+ const staticPaths=['/','/services','/destinations','/packages','/resources','/universities','/team','/gallery','/faq','/testimonials','/reviews','/about','/contact']
  const dynamic=await q("SELECT type,slug,updated_at FROM cms_items WHERE published=1 AND type IN ('service','destination') AND slug IS NOT NULL")
  const urls=[
   ...staticPaths.map(pathname=>({loc:`${SITE_URL}${pathname}`,lastmod:new Date().toISOString()})),
@@ -156,6 +156,17 @@ app.get('/sitemap.xml',async(req,res,next)=>{try{
 }catch(e){next(e)}})
 app.get('/api/public/bootstrap',async(req,res,next)=>{try{const s=await q('SELECT setting_key,setting_value FROM site_settings');const settings=Object.fromEntries(s.map(x=>[x.setting_key,x.setting_value]));const items=await q('SELECT * FROM cms_items WHERE published=1 ORDER BY type,sort_order,id');const by=t=>items.filter(x=>x.type===t);res.json({settings,services:by('service'),destinations:by('destination'),packages:by('package'),resources:by('resource'),team:by('team'),testimonials:by('testimonial'),faqs:by('faq'),universities:by('university'),gallery:by('gallery')})}catch(e){next(e)}})
 app.post('/api/public/leads',async(req,res,next)=>{try{const {name,phone,email='',subject='General Consultation',message=''}=req.body||{};if(!name||!phone)return res.status(400).json({message:'Name and phone are required.'});const r=await q('INSERT INTO leads(name,phone,email,subject,message) VALUES (?,?,?,?,?)',[String(name).slice(0,200),String(phone).slice(0,100),String(email).slice(0,255),String(subject).slice(0,255),String(message).slice(0,5000)]);res.status(201).json({ok:true,id:r.insertId})}catch(e){next(e)}})
+
+// Public review form — always pending moderation. Uses existing CMS testimonial type and JSON country metadata.
+app.post('/api/public/reviews',async(req,res,next)=>{try{
+ const x=req.body||{}
+ if(x.website)return res.status(201).json({ok:true}) // honeypot (no database write)
+ const name=String(x.name||'').trim(),service=String(x.service||'').trim(),country=String(x.country||'').trim(),comment=String(x.comment||'').trim()
+ if(x.consent!==true)return res.status(400).json({message:'Please consent to public display before submitting.'})
+ if(name.length<2||name.length>120||service.length<2||service.length>180||country.length<2||country.length>100||comment.length<10||comment.length>2000)return res.status(400).json({message:'Please provide your name, service, country and comments (at least 10 characters).'} )
+ await q('INSERT INTO cms_items(type,title,slug,subtitle,body,data_json,sort_order,published) VALUES (?,?,?,?,?,?,?,?)',['testimonial',name,null,service,comment,JSON.stringify({country,source:'client-submission'}),0,0])
+ res.status(201).json({ok:true,message:'Your review has been submitted for approval.'})
+}catch(e){next(e)}})
 
 app.post('/api/auth/login',async(req,res,next)=>{try{const {email,password}=req.body||{};const rows=await q('SELECT * FROM users WHERE email=? AND active=1',[email]);const u=rows[0];if(!u||!(await bcrypt.compare(password||'',u.password_hash)))return res.status(401).json({message:'Incorrect email or password.'});const token=jwt.sign({id:u.id,email:u.email,role:u.role,name:u.name},JWT_SECRET,{expiresIn:'12h'});res.json({token,user:safeUser(u)})}catch(e){next(e)}})
 app.get('/api/auth/me',auth,async(req,res)=>{const rows=await q('SELECT * FROM users WHERE id=?',[req.user.id]);res.json(safeUser(rows[0]))})
@@ -183,8 +194,10 @@ app.get('/api/admin/leads',auth,async(req,res,next)=>{try{res.json(await q('SELE
 app.put('/api/admin/leads/:id',auth,async(req,res,next)=>{try{await q('UPDATE leads SET status=? WHERE id=?',[req.body.status||'New',req.params.id]);await audit(req,'UPDATE','lead',req.params.id,req.body.status);res.json({ok:true})}catch(e){next(e)}})
 app.delete('/api/admin/leads/:id',auth,admin,async(req,res,next)=>{try{await q('DELETE FROM leads WHERE id=?',[req.params.id]);await audit(req,'DELETE','lead',req.params.id);res.json({ok:true})}catch(e){next(e)}})
 app.get('/api/admin/cms',auth,async(req,res,next)=>{try{res.json(await q('SELECT * FROM cms_items WHERE type=? ORDER BY sort_order,id',[req.query.type||'service']))}catch(e){next(e)}})
-app.post('/api/admin/cms',auth,admin,async(req,res,next)=>{try{const x=req.body||{};const slug=x.slug?slugify(x.slug):slugify(x.title);const r=await q('INSERT INTO cms_items(type,title,slug,subtitle,body,image_url,icon,sort_order,published) VALUES (?,?,?,?,?,?,?,?,?)',[x.type,x.title,slug,x.subtitle||'',x.body||'',x.image_url||'',x.icon||'',Number(x.sort_order||0),Number(x.published??1)]);await audit(req,'CREATE','cms',r.insertId,`${x.type}:${x.title}`);res.status(201).json({id:r.insertId})}catch(e){next(e)}})
-app.put('/api/admin/cms/:id',auth,admin,async(req,res,next)=>{try{const x=req.body||{};const slug=x.slug?slugify(x.slug):slugify(x.title);await q('UPDATE cms_items SET type=?,title=?,slug=?,subtitle=?,body=?,image_url=?,icon=?,sort_order=?,published=? WHERE id=?',[x.type,x.title,slug,x.subtitle||'',x.body||'',x.image_url||'',x.icon||'',Number(x.sort_order||0),Number(x.published??1),req.params.id]);await audit(req,'UPDATE','cms',req.params.id,`${x.type}:${x.title}`);res.json({ok:true})}catch(e){next(e)}})
+function cmsJson(x){const v=x.data_json;if(v===undefined||v===null||v==='')return null;return typeof v==='string'?v:JSON.stringify(v)}
+function cmsSlug(x){return x.type==='testimonial'?(x.slug?slugify(x.slug):null):(x.slug?slugify(x.slug):slugify(x.title))}
+app.post('/api/admin/cms',auth,admin,async(req,res,next)=>{try{const x=req.body||{};if(x.type==='testimonial'&&(!String(x.title||'').trim()||!String(x.subtitle||'').trim()||!String(x.body||'').trim()))return res.status(400).json({message:'A review requires a client name, service and comments.'});const slug=cmsSlug(x);const r=await q('INSERT INTO cms_items(type,title,slug,subtitle,body,image_url,icon,data_json,sort_order,published) VALUES (?,?,?,?,?,?,?,?,?,?)',[x.type,x.title,slug,x.subtitle||'',x.body||'',x.image_url||'',x.icon||'',cmsJson(x),Number(x.sort_order||0),Number(x.published??1)]);await audit(req,'CREATE','cms',r.insertId,`${x.type}:${x.title}`);res.status(201).json({id:r.insertId})}catch(e){next(e)}})
+app.put('/api/admin/cms/:id',auth,admin,async(req,res,next)=>{try{const x=req.body||{};const slug=cmsSlug(x);await q('UPDATE cms_items SET type=?,title=?,slug=?,subtitle=?,body=?,image_url=?,icon=?,data_json=?,sort_order=?,published=? WHERE id=?',[x.type,x.title,slug,x.subtitle||'',x.body||'',x.image_url||'',x.icon||'',cmsJson(x),Number(x.sort_order||0),Number(x.published??1),req.params.id]);await audit(req,'UPDATE','cms',req.params.id,`${x.type}:${x.title}`);res.json({ok:true})}catch(e){next(e)}})
 app.delete('/api/admin/cms/:id',auth,admin,async(req,res,next)=>{try{await q('DELETE FROM cms_items WHERE id=?',[req.params.id]);await audit(req,'DELETE','cms',req.params.id);res.json({ok:true})}catch(e){next(e)}})
 app.get('/api/admin/settings',auth,admin,async(req,res,next)=>{try{const r=await q('SELECT setting_key,setting_value FROM site_settings');res.json(Object.fromEntries(r.map(x=>[x.setting_key,x.setting_value])))}catch(e){next(e)}})
 app.put('/api/admin/settings',auth,admin,async(req,res,next)=>{try{for(const [k,v] of Object.entries(req.body||{})){if(!/^[a-z0-9_]{1,100}$/i.test(k))continue;await q('INSERT INTO site_settings(setting_key,setting_value) VALUES (?,?) ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value)',[k,String(v??'').slice(0,50000)])}await audit(req,'UPDATE','settings','site');res.json({ok:true})}catch(e){next(e)}})

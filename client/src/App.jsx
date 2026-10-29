@@ -1,6 +1,6 @@
 import React, {useEffect, useMemo, useState} from 'react'
 import {Routes, Route, Link, NavLink, Navigate, useLocation, useNavigate, useParams} from 'react-router-dom'
-import {Menu, X, ArrowRight, CheckCircle2, GraduationCap, Plane, HeartPulse, Home as HomeIcon, FileText, Phone, Mail, MapPin, ShieldCheck, Globe2, Users, BriefcaseBusiness, LayoutDashboard, Search, LogOut, Settings, Building2, Receipt, ClipboardList, UserCog, Plus, Pencil, Trash2, Eye, EyeOff, Save, ChevronRight, BadgeDollarSign, FolderOpen, MessageSquare, CalendarDays} from 'lucide-react'
+import {Menu, X, ArrowRight, CheckCircle2, GraduationCap, Plane, HeartPulse, Home as HomeIcon, FileText, Phone, Mail, MapPin, ShieldCheck, Globe2, Users, BriefcaseBusiness, LayoutDashboard, Search, LogOut, Settings, Building2, Receipt, ClipboardList, UserCog, Plus, Pencil, Trash2, Eye, EyeOff, Save, ChevronRight, BadgeDollarSign, FolderOpen, MessageSquare, CalendarDays, Star} from 'lucide-react'
 import {api,setToken} from './api'
 
 const fallback={
@@ -112,14 +112,42 @@ function Footer({settings,services}){
 
 function PublicShell({children,data}){return <><Header settings={data.settings}/><main>{children}</main><Footer settings={data.settings} services={data.services||[]}/></>}
 
-function reviewCountry(item){
+function reviewMetadata(item){
  const raw=item?.data_json
- try {const value=typeof raw==='string'?JSON.parse(raw):raw;return String(value?.country||'').trim()}catch{return ''}
+ try {
+  const value=typeof raw==='string'?JSON.parse(raw):raw
+  return value&&typeof value==='object'&&!Array.isArray(value)?value:{}
+ }catch{return {}}
+}
+function reviewCountry(item){return String(reviewMetadata(item).country||'').trim()}
+function reviewRating(item){
+ const value=Number(reviewMetadata(item).rating)
+ return Number.isInteger(value)&&value>=1&&value<=5?value:null
+}
+function StarRatingDisplay({value,compact=false}){
+ if(!value)return <span className="review-no-rating">Not rated</span>
+ return <div className={`review-stars-display ${compact?'compact':''}`} role="img" aria-label={`${value} out of 5 stars`}>
+  {Array.from({length:5},(_,i)=><Star key={i} size={compact?15:19} fill={i<value?'currentColor':'none'} className={i<value?'filled':''} aria-hidden="true"/>)}
+  <span aria-hidden="true">{value}/5</span>
+ </div>
+}
+function StarRatingPicker({value,onChange,name,required=false}){
+ return <fieldset className="review-rating-field">
+  <legend>Overall rating {required&&<span aria-hidden="true">*</span>}</legend>
+  <div className="review-rating-options" role="radiogroup" aria-label="Overall rating">
+   {[1,2,3,4,5].map(n=><label key={n} className={`review-rating-choice ${n<=Number(value)?'filled':''}`} title={`${n} ${n===1?'star':'stars'}`}>
+    <input type="radio" name={name} value={n} checked={Number(value)===n} required={required} onChange={()=>onChange(n)} aria-label={`${n} ${n===1?'star':'stars'}`}/>
+    <Star size={29} fill={n<=Number(value)?'currentColor':'none'} aria-hidden="true"/>
+   </label>)}
+   <span className="review-rating-hint" aria-live="polite">{Number(value)?`${value} of 5 stars`:'Select 1–5 stars'}</span>
+  </div>
+ </fieldset>
 }
 function ReviewCard({item}){
  const country=reviewCountry(item)
  return <blockquote className="testimonial-card review-card">
   <div className="review-quote-icon" aria-hidden="true"><MessageSquare size={20}/></div>
+  {reviewRating(item)&&<StarRatingDisplay value={reviewRating(item)}/>}
   <p className="review-comment">“{item.body}”</p>
   <footer>
    <div className="review-avatar" aria-hidden="true">{String(item.title||'?').slice(0,1).toUpperCase()}</div>
@@ -128,7 +156,7 @@ function ReviewCard({item}){
  </blockquote>
 }
 function ReviewForm({services=[]}){
- const [form,setForm]=useState({name:'',service:'',country:'',comment:'',consent:false,website:''})
+ const [form,setForm]=useState({name:'',service:'',country:'',rating:0,comment:'',consent:false,website:''})
  const [state,setState]=useState('')
  const [busy,setBusy]=useState(false)
  const submit=async e=>{
@@ -137,7 +165,7 @@ function ReviewForm({services=[]}){
   try{
    await api('/api/public/reviews',{method:'POST',body:JSON.stringify(form)})
    setState('Thank you for sharing your experience. Your review has been received and will appear after our team approves it.')
-   setForm({name:'',service:'',country:'',comment:'',consent:false,website:''})
+   setForm({name:'',service:'',country:'',rating:0,comment:'',consent:false,website:''})
   }catch(err){setState(err.message||'Unable to submit your review. Please try again.')}
   finally{setBusy(false)}
  }
@@ -147,6 +175,7 @@ function ReviewForm({services=[]}){
    <label>Your name<input required maxLength={120} autoComplete="name" value={form.name} onChange={e=>setForm({...form,name:e.target.value})} placeholder="Full name"/></label>
    <label>Service taken<select required value={form.service} onChange={e=>setForm({...form,service:e.target.value})}><option value="">Select a service</option>{[...new Set([...services.map(x=>x.title),'Admission Support','Visa Services','Scholarship Guidance','Health Insurance','Student Accommodation','Document Preparation','Other Service'])].map(x=><option key={x} value={x}>{x}</option>)}</select></label>
    <label>Country / destination<input required maxLength={100} list="review-country-options" value={form.country} onChange={e=>setForm({...form,country:e.target.value})} placeholder="e.g. Australia"/><datalist id="review-country-options">{['Australia','New Zealand','United Kingdom','Canada','United States','Bangladesh','Other'].map(x=><option key={x} value={x}/>)}</datalist></label>
+   <div className="span2"><StarRatingPicker name="public-review-rating" value={form.rating} required onChange={rating=>setForm({...form,rating})}/></div>
    <label className="span2">Your comments<textarea required rows={5} minLength={10} maxLength={2000} value={form.comment} onChange={e=>setForm({...form,comment:e.target.value})} placeholder="Tell us about your experience with Edufile Consultancy…"/></label>
   </div>
   <label className="review-consent"><input type="checkbox" required checked={form.consent} onChange={e=>setForm({...form,consent:e.target.checked})}/><span>I agree that my name, selected service, country and comments may be shown publicly if my review is approved.</span></label>
@@ -218,18 +247,19 @@ function Cms({initialType='service',reviewOnly=false}){
   {!reviewOnly&&<div className="cms-tabs">{cmsTypes.map(([k,l])=><button className={k===type?'active':''} key={k} onClick={()=>{setType(k);setEdit(null);setError('')}}>{l}</button>)}</div>}
   <div className="toolbar"><div><h2>{reviews?'Client Reviews':cmsTypes.find(x=>x[0]===type)?.[1]}</h2><p>{reviews?'New reviews are hidden until approved. Add reviews from clients with permission, or approve submissions below.':'Full add, edit, publish/hide and delete control.'}</p></div><button className="btn primary" onClick={()=>setEdit({type,published:reviews?0:1})}><Plus size={17}/>{reviews?'Add Review':'Add Item'}</button></div>
   {error&&<div className="error" role="alert">{error}</div>}
-  <div className="panel">{reviews?<SimpleTableRich columns={['Client','Service','Country','Comments','Status','Actions']} rows={rows.map(x=>[x.title,x.subtitle||'—',reviewCountry(x)||'—',<span className="review-admin-comment" title={x.body||''}>{x.body||'—'}</span>,x.published?<span className="pill verified">Published</span>:<span className="pill pending">Pending / Hidden</span>,<div className="actions review-actions"><button onClick={()=>toggleReview(x)} title={x.published?'Hide review':'Approve & publish review'}>{x.published?<EyeOff/>:<Eye/>}</button><button onClick={()=>setEdit(x)} title="Edit review"><Pencil/></button><button className="danger" onClick={()=>del(x.id)} title="Delete review"><Trash2/></button></div>])}/>:<SimpleTableRich columns={['Title','Subtitle','Published','Order','Actions']} rows={rows.map(x=>[x.title,x.subtitle||'—',x.published?<span className="pill verified">Published</span>:<span className="pill pending">Hidden</span>,x.sort_order,<div className="actions"><button onClick={()=>setEdit(x)}><Pencil/></button><button className="danger" onClick={()=>del(x.id)}><Trash2/></button></div>])}/>}</div>
+  <div className="panel">{reviews?<SimpleTableRich columns={['Client','Service','Country','Rating','Comments','Status','Actions']} rows={rows.map(x=>[x.title,x.subtitle||'—',reviewCountry(x)||'—',<StarRatingDisplay value={reviewRating(x)} compact/>,<span className="review-admin-comment" title={x.body||''}>{x.body||'—'}</span>,x.published?<span className="pill verified">Published</span>:<span className="pill pending">Pending / Hidden</span>,<div className="actions review-actions"><button onClick={()=>toggleReview(x)} title={x.published?'Hide review':'Approve & publish review'}>{x.published?<EyeOff/>:<Eye/>}</button><button onClick={()=>setEdit(x)} title="Edit review"><Pencil/></button><button className="danger" onClick={()=>del(x.id)} title="Delete review"><Trash2/></button></div>])}/>:<SimpleTableRich columns={['Title','Subtitle','Published','Order','Actions']} rows={rows.map(x=>[x.title,x.subtitle||'—',x.published?<span className="pill verified">Published</span>:<span className="pill pending">Hidden</span>,x.sort_order,<div className="actions"><button onClick={()=>setEdit(x)}><Pencil/></button><button className="danger" onClick={()=>del(x.id)}><Trash2/></button></div>])}/>}</div>
   {edit&&(reviews?<ReviewAdminForm initial={edit} onClose={()=>setEdit(null)} onSaved={()=>{setEdit(null);load()}}/>:<CmsForm initial={edit} onClose={()=>setEdit(null)} onSaved={()=>{setEdit(null);load()}}/>)}
  </>
 }
 function ReviewAdminForm({initial,onClose,onSaved}){
- const [f,setF]=useState({type:'testimonial',title:'',subtitle:'',body:'',published:0,sort_order:0,...initial,country:reviewCountry(initial)})
+ const [f,setF]=useState({type:'testimonial',title:'',subtitle:'',body:'',published:0,sort_order:0,...initial,country:reviewCountry(initial),rating:reviewRating(initial)||0})
  const [error,setError]=useState(''),[busy,setBusy]=useState(false)
- const save=async e=>{e.preventDefault();setBusy(true);setError('');try{const payload={...f,type:'testimonial',data_json:{country:f.country}};delete payload.country;await api(initial.id?`/api/admin/cms/${initial.id}`:'/api/admin/cms',{method:initial.id?'PUT':'POST',body:JSON.stringify(payload)});onSaved()}catch(err){setError(err.message)}finally{setBusy(false)}}
+ const save=async e=>{e.preventDefault();setBusy(true);setError('');try{const metadata={...reviewMetadata(initial),country:f.country};if(Number(f.rating)>=1&&Number(f.rating)<=5)metadata.rating=Number(f.rating);else delete metadata.rating;const payload={...f,type:'testimonial',data_json:metadata};delete payload.country;delete payload.rating;await api(initial.id?`/api/admin/cms/${initial.id}`:'/api/admin/cms',{method:initial.id?'PUT':'POST',body:JSON.stringify(payload)});onSaved()}catch(err){setError(err.message)}finally{setBusy(false)}}
  return <Modal title={initial.id?'Edit Client Review':'Add Client Review'} onClose={onClose}><form className="form-grid" onSubmit={save}>
   <label>Client name<input required maxLength={120} value={f.title||''} onChange={e=>setF({...f,title:e.target.value})}/></label>
   <label>Service taken<input required maxLength={180} value={f.subtitle||''} onChange={e=>setF({...f,subtitle:e.target.value})} placeholder="e.g. Admission Support"/></label>
   <label>Country / destination<input required maxLength={100} value={f.country||''} onChange={e=>setF({...f,country:e.target.value})} placeholder="e.g. Australia"/></label>
+  <div className="span2"><StarRatingPicker name="admin-review-rating" value={f.rating} required={!initial.id} onChange={rating=>setF({...f,rating})}/>{initial.id&&!f.rating&&<small className="review-rating-legacy">Existing review has no star rating. Choose a rating to display stars.</small>}</div>
   <label>Status<select value={Number(f.published)} onChange={e=>setF({...f,published:Number(e.target.value)})}><option value={0}>Pending / Hidden</option><option value={1}>Approved / Published</option></select></label>
   <label className="span2">Client comments<textarea required rows={5} minLength={10} maxLength={2000} value={f.body||''} onChange={e=>setF({...f,body:e.target.value})}/></label>
   <label>Display order<input type="number" value={f.sort_order||0} onChange={e=>setF({...f,sort_order:Number(e.target.value)})}/></label>

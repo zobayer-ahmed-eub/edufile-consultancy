@@ -161,10 +161,11 @@ app.post('/api/public/leads',async(req,res,next)=>{try{const {name,phone,email='
 app.post('/api/public/reviews',async(req,res,next)=>{try{
  const x=req.body||{}
  if(x.website)return res.status(201).json({ok:true}) // honeypot (no database write)
- const name=String(x.name||'').trim(),service=String(x.service||'').trim(),country=String(x.country||'').trim(),comment=String(x.comment||'').trim()
+ const name=String(x.name||'').trim(),service=String(x.service||'').trim(),country=String(x.country||'').trim(),comment=String(x.comment||'').trim(),rating=Number(x.rating)
  if(x.consent!==true)return res.status(400).json({message:'Please consent to public display before submitting.'})
+ if(!Number.isInteger(rating)||rating<1||rating>5)return res.status(400).json({message:'Please select a star rating from 1 to 5.'})
  if(name.length<2||name.length>120||service.length<2||service.length>180||country.length<2||country.length>100||comment.length<10||comment.length>2000)return res.status(400).json({message:'Please provide your name, service, country and comments (at least 10 characters).'} )
- await q('INSERT INTO cms_items(type,title,slug,subtitle,body,data_json,sort_order,published) VALUES (?,?,?,?,?,?,?,?)',['testimonial',name,null,service,comment,JSON.stringify({country,source:'client-submission'}),0,0])
+ await q('INSERT INTO cms_items(type,title,slug,subtitle,body,data_json,sort_order,published) VALUES (?,?,?,?,?,?,?,?)',['testimonial',name,null,service,comment,JSON.stringify({country,rating,source:'client-submission'}),0,0])
  res.status(201).json({ok:true,message:'Your review has been submitted for approval.'})
 }catch(e){next(e)}})
 
